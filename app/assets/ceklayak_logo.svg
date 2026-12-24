@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" style="width:100%;height:100%;display:block;" fill="none">
+  <defs>
+    <linearGradient id="obsidianGrad" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#111318"/>
+      <stop offset="100%" stop-color="#1F2937"/>
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="16" y1="14" x2="48" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F3E5AB"/>
+      <stop offset="50%" stop-color="#C8A253"/>
+      <stop offset="100%" stop-color="#9A762B"/>
+    </linearGradient>
+  </defs>
+  <!-- Luxury Obsidian Shield with Champagne Gold Trim -->
+  <path d="M32 4L10 13V30C10 44.5 19.4 55.9 32 60C44.6 55.9 54 44.5 54 30V13L32 4Z" fill="url(#obsidianGrad)" stroke="url(#goldGrad)" stroke-width="2.4"/>
+  <path d="M32 9L14.5 16.2V29.8C14.5 41.6 22 51 32 54.6C42 51 49.5 41.6 49.5 29.8V16.2L32 9Z" stroke="rgba(200,162,83,0.35)" stroke-width="1"/>
+  <!-- Architectural Pillars / Equity Bars -->
+  <rect x="20.5" y="34" width="5" height="11" rx="1.5" fill="#94A3B8"/>
+  <rect x="29.5" y="26" width="5" height="19" rx="1.5" fill="url(#goldGrad)"/>
+  <rect x="38.5" y="19" width="5" height="26" rx="1.5" fill="#10B981"/>
+  <!-- Verified Ascent Line -->
+  <path d="M19 30L29 22L36 25L45 15" stroke="#F3E5AB" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="45" cy="15" r="2.6" fill="#10B981" stroke="#F3E5AB" stroke-width="1"/>
+</svg>

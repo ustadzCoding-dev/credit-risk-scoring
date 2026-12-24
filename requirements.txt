@@ -1,0 +1,7 @@
+# Production Serving & Runtime Dependencies (Streamlit Community Cloud / Hugging Face Spaces)
+numpy>=2.0.0,<2.3.0
+pandas>=2.2.0
+scikit-learn==1.6.1
+joblib>=1.4.2
+matplotlib>=3.9.0
+streamlit>=1.40.0

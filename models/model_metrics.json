@@ -1,0 +1,283 @@
+{
+  "raw_audit": {
+    "n_rows_raw": 32581,
+    "n_cols_raw": 12,
+    "n_duplicates": 165,
+    "missing_counts": {
+      "person_emp_length": 895,
+      "loan_int_rate": 3116
+    },
+    "missing_pct": {
+      "person_emp_length": 2.75,
+      "loan_int_rate": 9.56
+    },
+    "age_outliers_gt_100": 5,
+    "emp_outliers_gt_60": 2,
+    "emp_gt_working_age": 2,
+    "target_distribution": {
+      "0": 25473,
+      "1": 7108
+    },
+    "default_rate_pct": 21.82
+  },
+  "clean_stats": {
+    "rows_initial": 32581,
+    "duplicates_removed": 165,
+    "age_anomalies_removed": 5,
+    "emp_anomalies_nullified": 2,
+    "nonpositive_money_removed": 0,
+    "rows_clean": 32411
+  },
+  "split_sizes": {
+    "train": 25928,
+    "test": 6483
+  },
+  "cv_benchmark": [
+    {
+      "Model": "LightGBM",
+      "CV_ROC_AUC": 0.9475,
+      "CV_ROC_AUC_STD": 0.0037,
+      "CV_PR_AUC": 0.9041,
+      "CV_PR_AUC_STD": 0.0053,
+      "CV_F1": 0.817,
+      "CV_Precision": 0.8527,
+      "CV_Recall": 0.7843,
+      "CV_Brier": 0.0631,
+      "Fit_Time_Sec": 4.56
+    },
+    {
+      "Model": "XGBoost",
+      "CV_ROC_AUC": 0.9462,
+      "CV_ROC_AUC_STD": 0.0027,
+      "CV_PR_AUC": 0.8998,
+      "CV_PR_AUC_STD": 0.0039,
+      "CV_F1": 0.8019,
+      "CV_Precision": 0.8143,
+      "CV_Recall": 0.79,
+      "CV_Brier": 0.0697,
+      "Fit_Time_Sec": 3.83
+    },
+    {
+      "Model": "HistGradientBoosting",
+      "CV_ROC_AUC": 0.9425,
+      "CV_ROC_AUC_STD": 0.0033,
+      "CV_PR_AUC": 0.8961,
+      "CV_PR_AUC_STD": 0.0041,
+      "CV_F1": 0.8072,
+      "CV_Precision": 0.8355,
+      "CV_Recall": 0.7808,
+      "CV_Brier": 0.0694,
+      "Fit_Time_Sec": 7.5
+    },
+    {
+      "Model": "Random Forest",
+      "CV_ROC_AUC": 0.9283,
+      "CV_ROC_AUC_STD": 0.0019,
+      "CV_PR_AUC": 0.8764,
+      "CV_PR_AUC_STD": 0.0009,
+      "CV_F1": 0.7994,
+      "CV_Precision": 0.8684,
+      "CV_Recall": 0.7408,
+      "CV_Brier": 0.0749,
+      "Fit_Time_Sec": 21.73
+    },
+    {
+      "Model": "Decision Tree",
+      "CV_ROC_AUC": 0.8969,
+      "CV_ROC_AUC_STD": 0.002,
+      "CV_PR_AUC": 0.8234,
+      "CV_PR_AUC_STD": 0.0029,
+      "CV_F1": 0.7663,
+      "CV_Precision": 0.8289,
+      "CV_Recall": 0.715,
+      "CV_Brier": 0.0936,
+      "Fit_Time_Sec": 1.17
+    },
+    {
+      "Model": "Logistic Regression",
+      "CV_ROC_AUC": 0.8778,
+      "CV_ROC_AUC_STD": 0.0039,
+      "CV_PR_AUC": 0.7332,
+      "CV_PR_AUC_STD": 0.0064,
+      "CV_F1": 0.6469,
+      "CV_Precision": 0.5521,
+      "CV_Recall": 0.781,
+      "CV_Brier": 0.1352,
+      "Fit_Time_Sec": 7.34
+    }
+  ],
+  "selected_model": {
+    "name": "LightGBM",
+    "best_params": {
+      "subsample": 0.9,
+      "num_leaves": 63,
+      "n_estimators": 450,
+      "min_child_samples": 25,
+      "learning_rate": 0.03,
+      "colsample_bytree": 0.75
+    },
+    "best_cv_roc_auc": 0.949
+  },
+  "test_metrics_threshold_050": {
+    "threshold": 0.5,
+    "roc_auc": 0.9479,
+    "pr_auc": 0.9051,
+    "brier_score": 0.0521,
+    "accuracy": 0.9352,
+    "precision": 0.969,
+    "recall": 0.7271,
+    "f1": 0.8308,
+    "confusion_matrix": {
+      "tn": 5032,
+      "fp": 33,
+      "fn": 387,
+      "tp": 1031
+    }
+  },
+  "test_metrics_optimal_f1": {
+    "threshold": 0.45,
+    "roc_auc": 0.9479,
+    "pr_auc": 0.9051,
+    "brier_score": 0.0521,
+    "accuracy": 0.9361,
+    "precision": 0.9648,
+    "recall": 0.7348,
+    "f1": 0.8343,
+    "confusion_matrix": {
+      "tn": 5027,
+      "fp": 38,
+      "fn": 376,
+      "tp": 1042
+    }
+  },
+  "test_metrics_optimal_cost": {
+    "threshold": 0.15,
+    "roc_auc": 0.9479,
+    "pr_auc": 0.9051,
+    "brier_score": 0.0521,
+    "accuracy": 0.8777,
+    "precision": 0.6701,
+    "recall": 0.8681,
+    "f1": 0.7564,
+    "confusion_matrix": {
+      "tn": 4459,
+      "fp": 606,
+      "fn": 187,
+      "tp": 1231
+    }
+  },
+  "business_impact": {
+    "cost_fn_weight": 5.0,
+    "cost_fp_weight": 1.0,
+    "approve_all_cost": 7090.0,
+    "reject_all_cost": 5065.0,
+    "ml_optimal_cost": 1541.0,
+    "cost_reduction_vs_approve_all_pct": 78.27
+  },
+  "ablation_study": {
+    "scenario": "Pre-Underwriting (Tanpa loan_grade & loan_int_rate)",
+    "model_name": "LightGBM",
+    "test_metrics_at_050": {
+      "threshold": 0.5,
+      "roc_auc": 0.9038,
+      "pr_auc": 0.8254,
+      "brier_score": 0.0806,
+      "accuracy": 0.8963,
+      "precision": 0.9505,
+      "recall": 0.555,
+      "f1": 0.7008,
+      "confusion_matrix": {
+        "tn": 5024,
+        "fp": 41,
+        "fn": 631,
+        "tp": 787
+      }
+    }
+  },
+  "top_features": [
+    {
+      "feature": "loan_to_income_calc",
+      "importance": 0.72073
+    },
+    {
+      "feature": "person_income",
+      "importance": 0.71914
+    },
+    {
+      "feature": "person_home_ownership_OWN",
+      "importance": 0.58374
+    },
+    {
+      "feature": "loan_int_rate",
+      "importance": 0.52548
+    },
+    {
+      "feature": "loan_intent_VENTURE",
+      "importance": 0.4225
+    },
+    {
+      "feature": "person_home_ownership_RENT",
+      "importance": 0.34276
+    },
+    {
+      "feature": "loan_percent_income",
+      "importance": 0.30407
+    },
+    {
+      "feature": "loan_grade_A",
+      "importance": 0.25752
+    },
+    {
+      "feature": "loan_grade_D",
+      "importance": 0.24347
+    },
+    {
+      "feature": "loan_intent_DEBTCONSOLIDATION",
+      "importance": 0.15582
+    },
+    {
+      "feature": "loan_intent_HOMEIMPROVEMENT",
+      "importance": 0.15353
+    },
+    {
+      "feature": "interest_burden_ratio",
+      "importance": 0.14657
+    },
+    {
+      "feature": "loan_grade_B",
+      "importance": 0.14554
+    },
+    {
+      "feature": "loan_amnt",
+      "importance": 0.1393
+    },
+    {
+      "feature": "loan_grade_C",
+      "importance": 0.13679
+    }
+  ],
+  "sample_case_probs": {
+    "low_risk": 0.0086,
+    "borderline": 0.1927,
+    "high_risk": 1.0
+  },
+  "local_serving_runtime": {
+    "estimator": "HistGradientBoostingClassifier (scikit-learn)",
+    "test_metrics_optimal_f1": {
+      "threshold": 0.65,
+      "roc_auc": 0.9421,
+      "pr_auc": 0.8965,
+      "brier_score": 0.0541,
+      "accuracy": 0.9355,
+      "precision": 0.9873,
+      "recall": 0.7144,
+      "f1": 0.829,
+      "confusion_matrix": {
+        "tn": 5052,
+        "fp": 13,
+        "fn": 405,
+        "tp": 1013
+      }
+    }
+  }
+}
