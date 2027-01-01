@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CekLayak AI — Presentasi UAS Machine Learning</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+/* ===========================================
+   CSS RESET & THEME TOKENS (OBSIDIAN & GOLD)
+   =========================================== */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+    --stage-bg: #050608;
+    --slide-bg: #0E1015;
+    --surface: rgba(255, 255, 255, 0.035);
+    --surface-strong: rgba(200, 162, 83, 0.08);
+    --gold: #C8A253;
+    --gold-light: #F3E5AB;
+    --emerald: #34D399;
+    --coral: #F87171;
+    --ivory: #F5F2EB;
+    --muted: #9BA1AF;
+    --hairline: rgba(200, 162, 83, 0.28);
+    --font-display: 'Cormorant Garamond', serif;
+    --font-body: 'IBM Plex Sans', sans-serif;
+    --font-mono: 'IBM Plex Mono', monospace;
+}
+
+/* ===========================================
+   FIXED 16:9 STAGE: MANDATORY BASE STYLES
+   =========================================== */
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+.deck-viewport {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+.deck-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    transform-origin: 0 0;
+    background: var(--slide-bg, #fff);
+}
+
+.slide {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    display: block;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    background: var(--slide-bg, #fff);
+}
+
+.slide.active,
+.slide.visible {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 1;
+}
+
+img,
+video,
+canvas,
+svg {
+    max-width: 100%;
+    max-height: 100%;
+}
+
+.deck-controls {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 1000;
+}
+
+@media print {
+    html,
+    body {
+        width: 1920px;
+        height: auto;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-viewport {
+        position: static;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-stage {
+        position: static;
+        width: auto;
+        height: auto;
+        transform: none !important;
+        background: none;
+    }
+
+    .slide {
+        position: relative;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        width: 1920px;
+        height: 1080px;
+        break-after: page;
+        page-break-after: always;
+    }
+
+    .slide:last-child {
+        break-after: auto;
+        page-break-after: auto;
+    }
+
+    .deck-controls,
+    .edit-hotzone,
+    .edit-toggle {
+        display: none !important;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+    }
+}
+
+/* ===========================================
+   SLIDE CANVAS & LUXURY CHROME
+   =========================================== */
+.slide-inner {
+    width: 1920px;
+    height: 1080px;
+    padding: 62px 104px 72px;
+    font-family: var(--font-body);
+    color: var(--ivory);
+    background:
+        radial-gradient(ellipse 920px 620px at 84% 20%, rgba(200, 162, 83, 0.13) 0%, rgba(14, 16, 21, 0) 65%),
+        radial-gradient(ellipse 720px 520px at 14% 88%, rgba(52, 211, 153, 0.07) 0%, rgba(14, 16, 21, 0) 60%),
+        linear-gradient(145deg, #0E1015 0%, #141821 55%, #0B0D12 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+}
+
+.frame-border {
+    position: absolute;
+    inset: 28px;
+    border: 1px solid rgba(200, 162, 83, 0.2);
+    pointer-events: none;
+}
+
+.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 22px;
+    border-bottom: 1px solid var(--hairline);
+}
+
+.brand { display: flex; align-items: center; gap: 18px; }
+.logo-box { width: 52px; height: 52px; flex-shrink: 0; }
+.brand-title {
+    font-family: var(--font-display);
+    font-size: 32px;
+    font-weight: 600;
+    color: var(--gold-light);
+    letter-spacing: 0.03em;
+}
+.brand-sub {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--muted);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+.chapter-pill {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gold);
+    border: 1px solid var(--hairline);
+    padding: 10px 22px;
+    border-radius: 4px;
+    background: rgba(200, 162, 83, 0.06);
+}
+
+.slide-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 26px 0 18px;
+}
+
+.footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 20px;
+    border-top: 1px solid var(--hairline);
+    font-size: 18px;
+    color: var(--muted);
+}
+.footer strong { color: var(--gold-light); font-weight: 500; }
+.page-num {
+    font-family: var(--font-mono);
+    font-size: 17px;
+    letter-spacing: 0.18em;
+    color: var(--gold);
+}
+
+/* ===========================================
+   TYPOGRAPHY & REUSABLE LAYOUTS
+   =========================================== */
+.kicker {
+    font-family: var(--font-mono);
+    font-size: 15px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 14px;
+}
+.h1-hero {
+    font-family: var(--font-display);
+    font-size: 98px;
+    font-weight: 600;
+    line-height: 0.98;
+    letter-spacing: -0.015em;
+    color: var(--ivory);
+    margin-bottom: 24px;
+}
+.h1-hero em, .h2-title em { font-style: italic; color: var(--gold-light); font-weight: 500; }
+.h2-title {
+    font-family: var(--font-display);
+    font-size: 62px;
+    font-weight: 600;
+    line-height: 1.04;
+    color: var(--ivory);
+    margin-bottom: 26px;
+}
+.lead { font-size: 24px; line-height: 1.54; color: var(--muted); max-width: 780px; }
+
+.grid-cover { display: grid; grid-template-columns: 1.28fr 0.72fr; gap: 76px; align-items: center; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 52px; align-items: center; }
+.grid-60-40 { display: grid; grid-template-columns: 1.28fr 0.72fr; gap: 50px; align-items: center; }
+.grid-40-60 { display: grid; grid-template-columns: 0.76fr 1.24fr; gap: 50px; align-items: center; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; align-items: stretch; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+
+.stat-column {
+    border-left: 1px solid var(--hairline);
+    padding-left: 52px;
+    display: flex;
+    flex-direction: column;
+    gap: 34px;
+}
+.stat-num {
+    font-family: var(--font-display);
+    font-size: 72px;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--gold-light);
+}
+.stat-num.green { color: var(--emerald); }
+.stat-num.red { color: var(--coral); }
+.stat-label {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 8px;
+}
+
+.card {
+    background: var(--surface);
+    border: 1px solid rgba(200, 162, 83, 0.22);
+    border-radius: 10px;
+    padding: 32px 34px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+.card.gold-card {
+    background: var(--surface-strong);
+    border-color: var(--gold);
+}
+.card.emerald-card {
+    background: rgba(52, 211, 153, 0.08);
+    border-color: rgba(52, 211, 153, 0.45);
+}
+.card.coral-card {
+    background: rgba(248, 113, 113, 0.08);
+    border-color: rgba(248, 113, 113, 0.42);
+}
+.card-tag {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--gold);
+}
+.card-title {
+    font-family: var(--font-display);
+    font-size: 36px;
+    font-weight: 600;
+    color: var(--ivory);
+    line-height: 1.12;
+}
+.card-text { font-size: 20px; line-height: 1.5; color: var(--muted); }
+.card-text strong { color: var(--ivory); font-weight: 600; }
+
+.bullet-list { list-style: none; display: flex; flex-direction: column; gap: 20px; }
+.bullet-list li {
+    font-size: 22px;
+    line-height: 1.48;
+    color: var(--ivory);
+    padding-left: 26px;
+    position: relative;
+}
+.bullet-list li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 13px;
+    width: 10px;
+    height: 2px;
+    background: var(--gold);
+}
+.bullet-list span { color: var(--muted); display: block; font-size: 19px; margin-top: 4px; }
+
+.chart-frame {
+    background: #FFFFFF;
+    border-radius: 12px;
+    padding: 16px;
+    border: 1px solid var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 560px;
+}
+.chart-frame.tall { height: 610px; }
+.chart-frame.app-shot { height: 540px; padding: 10px; background: #161922; }
+.chart-frame img { width: 100%; height: 100%; object-fit: contain; border-radius: 6px; }
+
+/* TABLES */
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 19px;
+}
+.data-table th {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gold-light);
+    text-align: left;
+    padding: 15px 16px;
+    border-bottom: 1.5px solid var(--gold);
+}
+.data-table td {
+    padding: 14px 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    color: var(--ivory);
+}
+.data-table tr.hl td {
+    background: rgba(200, 162, 83, 0.12);
+    color: var(--gold-light);
+    font-weight: 600;
+}
+
+.cm-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+.cm-cell {
+    border-radius: 10px;
+    padding: 24px 26px;
+    border: 1px solid var(--hairline);
+    background: var(--surface);
+}
+.cm-cell.good { background: rgba(52, 211, 153, 0.1); border-color: rgba(52, 211, 153, 0.45); }
+.cm-cell.warn { background: rgba(248, 113, 113, 0.08); border-color: rgba(248, 113, 113, 0.35); }
+.cm-lbl { font-family: var(--font-mono); font-size: 13px; letter-spacing: 0.12em; color: var(--muted); text-transform: uppercase; }
+.cm-val { font-family: var(--font-display); font-size: 56px; font-weight: 600; color: var(--ivory); line-height: 1.1; margin-top: 6px; }
+.cm-cell.good .cm-val { color: var(--emerald); }
+.cm-cell.warn .cm-val { color: var(--coral); }
+
+/* PIPELINE STEPS */
+.pipe-row {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 18px;
+    margin-bottom: 34px;
+}
+.pipe-step {
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    border-radius: 8px;
+    padding: 24px 22px;
+}
+.pipe-num {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    color: var(--gold);
+    margin-bottom: 10px;
+}
+.pipe-title {
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--ivory);
+    margin-bottom: 8px;
+}
+.pipe-desc { font-size: 16px; line-height: 1.45; color: var(--muted); }
+
+/* ===========================================
+   REVEAL ANIMATIONS
+   =========================================== */
+.reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.slide.visible .reveal { opacity: 1; transform: translateY(0); }
+.d1 { transition-delay: 0.06s; }
+.d2 { transition-delay: 0.16s; }
+.d3 { transition-delay: 0.28s; }
+.d4 { transition-delay: 0.4s; }
+
+/* ===========================================
+   CONTROLS & INLINE EDITOR (OUTSIDE STAGE)
+   =========================================== */
+.deck-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 14px;
+    border-radius: 100px;
+    bottom: 10px;
+    background: rgba(14, 16, 21, 0.85);
+    border: 1px solid rgba(200, 162, 83, 0.38);
+    backdrop-filter: blur(8px);
+    font-family: var(--font-mono);
+    color: var(--gold-light);
+    font-size: 12px;
+    white-space: nowrap;
+    opacity: 0.78;
+    transition: opacity 0.2s ease;
+}
+.deck-controls:hover { opacity: 1; }
+.deck-controls button {
+    background: transparent;
+    border: 1px solid rgba(200, 162, 83, 0.35);
+    color: var(--gold-light);
+    padding: 4px 12px;
+    border-radius: 100px;
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+    transition: background 0.2s;
+}
+.deck-controls button:hover { background: rgba(200, 162, 83, 0.2); }
+
+.edit-hotzone { position: fixed; top: 0; left: 0; width: 80px; height: 80px; z-index: 10000; cursor: pointer; }
+.edit-toggle {
+    position: fixed; top: 18px; left: 18px; z-index: 10001;
+    opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
+    background: #141821; color: var(--gold-light); border: 1px solid var(--gold);
+    border-radius: 6px; padding: 8px 14px; font-family: var(--font-mono);
+    font-size: 12px; letter-spacing: 0.08em; cursor: pointer;
+}
+.edit-toggle.show, .edit-toggle.active { opacity: 1; pointer-events: auto; }
+body.editing [contenteditable="true"] { outline: 1px dashed rgba(200, 162, 83, 0.7); }
+</style>
+</head>
+<body>
+<div class="edit-hotzone"></div>
+<button class="edit-toggle" id="editToggle" title="Mode Edit (E)">EDIT</button>
+
+<div class="deck-viewport">
+  <main class="deck-stage" id="deckStage">
+
+    <!-- SLIDE 1: COVER -->
+    <section class="slide active visible">
+      <div class="slide-inner">
+        <div class="frame-border"></div>
+        <header class="topbar reveal d1">
+          <div class="brand">
+            <div class="logo-box">
+              <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="ob1" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#111318"/><stop offset="100%" stop-color="#1F2937"/></linearGradient>
+                  <linearGradient id="gd1" x1="16" y1="14" x2="48" y2="50" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#F3E5AB"/><stop offset="50%" stop-color="#C8A253"/><stop offset="100%" stop-color="#9A762B"/></linearGradient>
+                </defs>
+                <path d="M32 4L10 13V30C10 44.5 19.4 55.9 32 60C44.6 55.9 54 44.5 54 30V13L32 4Z" fill="url(#ob1)" stroke="url(#gd1)" stroke-width="2.4"/>
+                <rect x="20.5" y="34" width="5" height="11" rx="1.5" fill="#94A3B8"/>
+                <rect x="29.5" y="26" width="5" height="19" rx="1.5" fill="url(#gd1)"/>
+                <rect x="38.5" y="19" width="5" height="26" rx="1.5" fill="#10B981"/>
+                <path d="M19 30L29 22L36 25L45 15" stroke="#F3E5AB" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div>
+              <div class="brand-title">CekLayak AI</div>
+              <div class="brand-sub">Private Credit Risk Intelligence</div>
+            </div>
+          </div>
+          <div class="chapter-pill">UAS Machine Learning &middot; Mini Capstone</div>
+        </header>
+        <div class="slide-body">
+          <div class="grid-cover">
+            <div class="reveal d2">
+              <div class="kicker">Financial Technology &middot; Supervised Classification</div>
+              <h1 class="h1-hero">Prediksi Risiko <em>Gagal Bayar</em> Kredit Berbasis AI</h1>
+              <p class="lead">Pipeline Machine Learning bebas kebocoran data dengan kalibrasi isotonik, optimasi biaya asimetris 5:1, dan penjelasan lokal Explainable AI (SHAP).</p>
+            </div>
+            <aside class="stat-column reveal d3">
+              <div><div class="stat-num">0,9479</div><div class="stat-label">Hold-Out Test ROC-AUC</div></div>
+              <div><div class="stat-num green">-78,27%</div><div class="stat-label">Penurunan Biaya Risiko</div></div>
+              <div><div class="stat-num">93,61%</div><div class="stat-label">Akurasi Uji Terverifikasi</div></div>
+            </aside>
+          </div>
+        </div>
+        <footer class="footer reveal d4">
+          <div><strong>Afrizal Ilza Munadhif</strong> &middot; NIM 231240001420 &middot; UNISNU Jepara</div>
+          <div class="page-num">01 / 12</div>
+        </footer>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: BAB I MASALAH NYATA -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="frame-border"></div>
+        <header class="topbar reveal d1">
+          <div class="brand"><div class="brand-title">CekLayak AI</div></div>
+          <div class="chapter-pill">BAB I &middot; Pendahuluan</div>
+        </header>
+        <div class="slide-body">
+          <div class="kicker reveal d1">Urgensi Bisnis &amp; Perumusan Masalah</div>
+          <h2 class="h2-title reveal d2">Dua Kesalahan Kredit dengan <em>Biaya Asimetris</em></h2>
+          <div class="grid-3 reveal d3">
+            <div class="card coral-card">
+              <div class="card-tag">False Negative &middot; Bobot 5x</div>
+              <div class="card-title">Kredit Macet (NPL)</div>
+              <p class="card-text">Meloloskan peminjam yang gagal bayar mengakibatkan <strong>hilangnya pokok pinjaman</strong> dan beban biaya penagihan jauh di atas margin bunga.</p>
+            </div>
+            <div class="card gold-card">
+              <div class="card-tag">False Positive &middot; Bobot 1x</div>
+              <div class="card-title">Inklusi Terhambat</div>
+              <p class="card-text">Aturan statis yang terlalu kaku menolak calon debitur sehat, sehingga lembaga <strong>kehilangan peluang pendapatan</strong> bunga potensial.</p>
+            </div>
+            <div class="card emerald-card">
+              <div class="card-tag">Rumusan Solusi</div>
+              <div class="card-title">Binary Classification</div>
+              <p class="card-text">Memprediksi probabilitas terkalibrasi <strong>loan_status = 1</strong> agar ambang keputusan dapat dioptimalkan berdasarkan matriks biaya nyata.</p>
+            </div>
+          </div>
+        </div>
+        <footer class="footer reveal d4">
+          <div><strong>Afrizal Ilza Munadhif</strong> &middot; Elkan (2001); Khandani et al. (2010)</div>
+          <div class="page-num">02 / 12</div>
+        </footer>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: BAB III DATASET & AUDIT -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="frame-border"></div>
+        <header class="topbar reveal d1">
+          <div class="brand"><div class="brand-title">CekLayak AI</div></div>
+          <div class="chapter-pill">BAB III &middot; Dataset &amp; Data Audit</div>
+        </header>
+        <div class="slide-body">
+          <div class="grid-60-40">
+            <div class="chart-frame tall reveal d2">
+              <img src="../reports/figures/fig1_raw_data_audit.png" alt="Audit Data Mentah Credit Risk" />
+            </div>
+            <div class="reveal d3">
+              <div class="kicker">laotse/credit-risk-dataset</div>
+              <h2 class="h2-title">32.581 &rarr; <em>32.411</em> Baris Bersih</h2>
+              <ul class="bullet-list">
+                <li><strong>165 Duplikat Dihapus</strong><span>Mencegah kebocoran sampel kembar antara data latih dan uji.</span></li>
+                <li><strong>Anomali Fisiologis Ditangani</strong><span>5 baris usia &gt; 100 tahun dihapus; 2 lama kerja &gt; 60 tahun diubah menjadi NaN.</span></li>
+                <li><strong>Missing Values Aman</strong><span>Imputasi median khusus fold latih pada bunga (9,56%) &amp; lama kerja (2,75%).</span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <footer class="footer reveal d4">
+          <div><strong>Afrizal Ilza Munadhif</strong> &middot; Rasio Kelas Target Bersih: 21,87% Gagal Bayar</div>
+          <div class="page-num">03 / 12</div>
+        </footer>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: BAB III EDA & FEATURE ENGINEERING -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="frame-border"></div>
+        <header class="topbar reveal d1">
+          <div class="brand"><div class="brand-title">CekLayak AI</div></div>
+          <div class="chapter-pill">BAB III &middot; EDA &amp; Rekayasa Fitur</div>
+        </header>
+        <div class="slide-body">
+          <div class="grid-40-60">
+            <div class="reveal d2">
+              <div class="kicker">Pola Risiko &amp; 4 Rasio Keuangan</div>
+              <h2 class="h2-title">Sinyal Risiko Domain yang <em>Tegas</em></h2>
+              <ul class="bullet-list">
+                <li><strong>Grade A vs Grade G</strong><span>Tingkat gagal bayar melonjak tajam dari 9,96% menjadi 98,44%.</span></li>
+                <li><strong>Status Sewa (RENT)</strong><span>Risiko 31,62% dibanding pemilik rumah lunas (OWN: 7,49%).</span></li>
+                <li><strong>4 Rasio Deterministik</strong><span>loan_to_income_calc, emp_stability_ratio, interest_burden_ratio, cred_hist_to_age_ratio.</span></li>
+              </ul>
+            </div>
+            <div class="chart-frame tall reveal d3">
+              <img src="../reports/figures/fig2_domain_risk_patterns.png" alt="Pola Risiko Domain Keuangan" />
+            </div>
+          </div>
+        </div>
+        <footer class="footer reveal d4">
+          <div><strong>Afrizal Ilza Munadhif</strong> &middot; Zero Data Leakage Feature Engineering</div>
+          <div class="page-num">04 / 12</div>
+        </footer>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: BAB II LANDASAN TEORI & STUDI LITERATUR -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="frame-border"></div>
+        <header class="topbar reveal d1">
+          <div class="brand"><div class="brand-title">CekLayak AI</div></div>
+          <div class="chapter-pill">BAB II &middot; Teori &amp; Studi Literatur</div>
+        </header>
+        <div class="slide-body">
+          <div class="kicker reveal d1">Evolusi Pemodelan &amp; Rujukan Ilmiah</div>
+          <h2 class="h2-title reveal d2">Tiga Paradigma Algoritma <em>Klasifikasi</em></h2>
+          <div class="grid-3 reveal d3" style="margin-bottom:30px;">
+            <div class="card">
+              <div class="card-tag">01 &middot; Linier Baseline</div>
+              <div class="card-title">Logistic Regression</div>
+              <p class="card-text">Log-odds + Sigmoid &amp; Binary Cross-Entropy berpenalti L2. Memerlukan <strong>RobustScaler</strong> agar skala fitur setara.</p>
+            </div>
+            <div class="card">
+              <div class="card-tag">02 &middot; Bagging Ensemble</div>
+              <div class="card-title">CART &amp; Random Forest</div>
+              <p class="card-text">Partisi Gini/Entropy + pengacakan fitur menekan varians pohon tunggal menjadi ensemble stabil (Breiman, 2001).</p>
+            </div>
+            <div class="card gold-card">
+              <div class="card-tag">03 &middot; Gradient Boosting</div>
+              <div class="card-title">XGBoost, HistGB, LightGBM</div>
+              <p class="card-text">Pembelajaran aditif penekan bias via ekspansi Taylor orde-2, histogram binning, dan <strong>Leaf-Wise + GOSS</strong>.</p>
+            </div>
+          </div>
+          <div class="grid-4 reveal d4">
+            <div class="card" style="padding:20px 24px;"><div class="card-tag">Baesens et al. (2003)</div><p class="card-text" style="font-size:17px;">Benchmark klasik logit, SVM, dan CART pada kredit riil.</p></div>
+            <div class="card" style="padding:20px 24px;"><div class="card-tag">Khandani et al. (2010)</div><p class="card-text" style="font-size:17px;">Model tree non-linier memangkas kerugian gagal bayar.</p></div>
+            <div class="card" style="padding:20px 24px;"><div class="card-tag">Lessmann et al. (2015)</div><p class="card-text" style="font-size:17px;">41 klasifikator: ensemble unggul atas model tunggal.</p></div>
+            <div class="card" style="padding:20px 24px;"><div class="card-tag">Bhatore et al. (2020)</div><p class="card-text" style="font-size:17px;">SLR 1993–2019: arah riset ke GBDT &amp; explainability.</p></div>
+          </div>
+        </div>
+        <footer class="footer reveal d4">
+          <div><strong>Afrizal Ilza Munadhif</strong> &middot; 18 Referensi Terverifikasi APA 7th Edition</div>
+          <div class="page-num">05 / 12</div>
+        </footer>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: BAB IV PIPELINE & HYPERPARAMETER TUNING -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="frame-border"></div>
+        <header class="topbar reveal d1">
+          <div class="brand"><div class="brand-title">CekLayak AI</div></div>
+          <div class="chapter-pill">BAB IV &middot; Implementasi Pipeline</div>
+        </header>
+        <div class="slide-body">
+          <div class="kicker reveal d1">Reproducible End-to-End Architecture</div>
+          <h2 class="h2-title reveal d2">Pipeline <em>Zero-Leakage</em> &amp; Konfigurasi Optimal</h2>
+          <div class="pipe-row reveal d3">
+            <div class="pipe-step"><div class="pipe-num">STEP 01</div><div class="pipe-title">Split 80:20</div><div class="pipe-desc">Stratified: 25.928 latih &amp; 6.483 uji (21,87%).</div></div>
+            <div class="pipe-step"><div class="pipe-num">STEP 02</div><div class="pipe-title">Preprocessor</div><div class="pipe-desc">Median/modus, OneHotEncoder &amp; RobustScaler selektif.</div></div>
+            <div class="pipe-step"><div class="pipe-num">STEP 03</div><div class="pipe-title">5-Fold CV</div><div class="pipe-desc">Komparasi 6 algoritma di Kaggle Cloud.</div></div>
+            <div class="pipe-step"><div class="pipe-num">STEP 04</div><div class="pipe-title">Tuning &amp; Calib</div><div class="pipe-desc">RandomizedSearchCV + Isotonic (PAVA).</div></div>
+            <div class="pipe-step"><div class="pipe-num">STEP 05</div><div class="pipe-title">Deployment</div><div class="pipe-desc">Streamlit CekLayak AI &amp; artefak .joblib / .pkl.</div></div>
+          </div>
+          <div class="grid-3 reveal d4">
+            <div class="card gold-card"><div class="card-tag">LightGBM Best Params</div><div class="card-title">450 Trees &middot; 63 Leaves</div><p class="card-text"><strong>learning_rate = 0,03</strong> &middot; <strong>min_child_samples = 25</strong></p></div>
+            <div class="card"><div class="card-tag">Regularisasi Sampling</div><div class="card-title">Subsample 0,90</div><p class="card-text"><strong>colsample_bytree = 0,75</strong> menekan korelasi antarpohon.</p></div>
+            <div class="card emerald-card"><div class="card-tag">Hasil Tuning 5-Fold CV</div><div class="card-title">ROC-AUC 0,9490</div><p class="card-text">Kalibrasi isotonik menurunkan Brier Score uji ke <strong>0,0521</strong>.</p></div>
+          </div>
+        </div>
+        <footer class="footer reveal d4">
+          <div><strong>Afrizal Ilza Munadhif</strong> &middot; Kaggle Notebook &amp; Local Serving HistGB</div>
+          <div class="page-num">06 / 12</div>
+        </footer>
+      </div>
+    </section>
+
+    <!-- SLIDE 7: BAB V BENCHMARK 6 ALGORITMA -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="frame-border"></div>
+        <header class="topbar reveal d1">
+          <div class="brand"><div class="brand-title">CekLayak AI</div></div>
+          <div class="chapter-pill">BAB V &middot; Benchmark 5-Fold CV</div>
+        </header>
+        <div class="slide-body">
+          <div class="grid-60-40">
+            <div class="chart-frame tall reveal d2">
+              <img src="../reports/figures/fig3_cv_model_benchmark.png" alt="Benchmark 6 Model 5-Fold CV" />
+            </div>
+            <div class="reveal d3">
+              <div class="kicker">25.928 Data Latih</div>
+              <h2 class="h2-title"><em>LightGBM</em> Memimpin Seluruh Metrik</h2>
+              <table class="data-table">
+                <thead><tr><th>Algoritma</th><th>ROC-AUC</th><th>PR-AUC</th><th>Brier</th></tr></thead>
+                <tbody>
+                  <tr class="hl"><td>LightGBM</td><td>0,9475</td><td>0,9041</td><td>0,0631</td></tr>
+                  <tr><td>XGBoost</td><td>0,9462</td><td>0,8998</td><td>0,0697</td></tr>
+                  <tr><td>HistGradientBoosting</td><td>0,9425</td><td>0,8961</td><td>0,0694</td></tr>
+                  <tr><td>Random Forest</td><td>0,9283</td><td>0,8764</td><td>0,0749</td></tr>
+                  <tr><td>Decision Tree</td><td>0,8969</td><td>0,8234</td><td>0,0936</td></tr>
+                  <tr><td>Logistic Regression</td><td>0,8778</td><td>0,7332</td><td>0,1352</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <footer class="footer reveal d4">
+          <div><strong>Afrizal Ilza Munadhif</strong> &middot; +0,0697 ROC-AUC &amp; +0,1709 PR-AUC vs Baseline Logit</div>
+          <div class="page-num">07 / 12</div>
+        </footer>
+      </div>
+    </section>
+
+    <!-- SLIDE 8: BAB V EVALUASI DATA UJI & CONFUSION MATRIX -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="frame-border"></div>
+        <header class="topbar reveal d1">
+          <div class="brand"><div class="brand-title">CekLayak AI</div></div>
+          <div class="chapter-pill">BAB V &middot; Evaluasi Data Uji</div>
+        </header>
+        <div class="slide-body">
+          <div class="grid-60-40">
+            <div class="chart-frame tall reveal d2">
+              <img src="../reports/figures/fig4_test_diagnostics.png" alt="Diagnostik Uji Credit Risk" />
+            </div>
+            <div class="reveal d3">
+              <div class="kicker">N = 6.483 &middot; Threshold F1 = 0,45</div>
+              <h2 class="h2-title">Pembuktian <em>Matematis</em> Eksak</h2>
+              <div class="cm-grid" style="margin-bottom:24px;">
+                <div class="cm-cell good"><div class="cm-lbl">TN &middot; Lancar Benar</div><div class="cm-val">5.027</div></div>
+                <div class="cm-cell warn"><div class="cm-lbl">FP &middot; Salah Tolak</div><div class="cm-val">38</div></div>
+                <div class="cm-cell warn"><div class="cm-lbl">FN &middot; Macet Lolos</div><div class="cm-val">376</div></div>
+                <div class="cm-cell good"><div class="cm-lbl">TP &middot; Macet Dicegah</div><div class="cm-val">1.042</div></div>
+              </div>
+              <ul class="bullet-list" style="gap:10px;">
+                <li style="font-size:20px;"><strong>Accuracy 93,61%</strong> (6.069 / 6.483) &middot; <strong>F1 83,43%</strong></li>
+                <li style="font-size:20px;"><strong>Precision 96,48%</strong> (1.042 / 1.080) &middot; <strong>Recall 73,48%</strong></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <footer class="footer reveal d4">
+          <div><strong>Afrizal Ilza Munadhif</strong> &middot; Selisih 0,0000 terhadap evaluasi scikit-learn</div>
+          <div class="page-num">08 / 12</div>
+        </footer>
+      </div>
+    </section>
+
+    <!-- SLIDE 9: BAB V OPTIMASI BIAYA & ABLASI -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="frame-border"></div>
+        <header class="topbar reveal d1">
+          <div class="brand"><div class="brand-title">CekLayak AI</div></div>
+          <div class="chapter-pill">BAB V &middot; Biaya Bisnis &amp; Ablasi</div>
+        </header>
+        <div class="slide-body">
+          <div class="grid-60-40">
+            <div class="chart-frame tall reveal d2">
+              <img src="../reports/figures/fig5_threshold_cost_optimization.png" alt="Optimasi Biaya Credit Risk" />
+            </div>
+            <div class="reveal d3">
+              <div class="kicker">Rasio Kerugian FN : FP = 5 : 1</div>
+              <h2 class="h2-title">Hemat Biaya Risiko <em>-78,27%</em></h2>
+              <div style="display:flex; flex-direction:column; gap:20px;">
+                <div class="card emerald-card" style="padding:24px 28px;">
+                  <div class="card-tag">Threshold Optimal Biaya = 0,15</div>
+                  <div class="stat-num green" style="font-size:58px;">7.090 &rarr; 1.541 unit</div>
+                  <p class="card-text">Recall melonjak ke <strong>86,81%</strong> (FN turun dari 376 ke 187).</p>
+                </div>
+                <div class="card gold-card" style="padding:24px 28px;">
+                  <div class="card-tag">Studi Ablasi Pre-Underwriting</div>
+                  <div class="stat-num" style="font-size:54px;">ROC-AUC 0,9038</div>
+                  <p class="card-text">Tetap kuat tanpa <strong>loan_grade</strong> &amp; <strong>loan_int_rate</strong> (PR-AUC 0,8254).</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <footer class="footer reveal d4">
+          <div><strong>Afrizal Ilza Munadhif</strong> &middot; Cost-Sensitive Decisioning (Elkan, 2001)</div>
+          <div class="page-num">09 / 12</div>
+        </footer>
+      </div>
+    </section>
+
+    <!-- SLIDE 10: BAB V EXPLAINABLE AI (SHAP) & STUDI KASUS -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="frame-border"></div>
+        <header class="topbar reveal d1">
+          <div class="brand"><div class="brand-title">CekLayak AI</div></div>
+          <div class="chapter-pill">BAB V &middot; Explainable AI (SHAP)</div>
+        </header>
+        <div class="slide-body">
+          <div class="grid-60-40">
+            <div class="chart-frame tall reveal d2">
+              <img src="../reports/figures/fig7_shap_beeswarm.png" alt="SHAP Beeswarm Credit Risk" />
+            </div>
+            <div class="reveal d3">
+              <div class="kicker">Lundberg &amp; Lee (2017) &middot; TreeSHAP</div>
+              <h2 class="h2-title">Faktor Dominan &amp; <em>3 Studi Kasus</em></h2>
+              <p class="card-text" style="margin-bottom:22px;">Kontributor #1 adalah fitur rekayasa <strong>loan_to_income_calc (0,72073)</strong>, melampaui fitur mentah pendapatan &amp; suku bunga.</p>
+              <div style="display:flex; flex-direction:column; gap:16px;">
+                <div class="card emerald-card" style="padding:18px 24px; flex-direction:row; justify-content:space-between; align-items:center;">
+                  <div><div class="card-tag" style="color:var(--emerald);">Profil Risiko Rendah</div><div class="card-text" style="font-size:17px;">KPR, Grade A, beban kecil</div></div>
+                  <div class="stat-num green" style="font-size:48px;">0,86%</div>
+                </div>
+                <div class="card gold-card" style="padding:18px 24px; flex-direction:row; justify-content:space-between; align-items:center;">
+                  <div><div class="card-tag">Profil Perbatasan</div><div class="card-text" style="font-size:17px;">Sewa, Grade C, rasio sedang</div></div>
+                  <div class="stat-num" style="font-size:48px;">19,27%</div>
+                </div>
+                <div class="card coral-card" style="padding:18px 24px; flex-direction:row; justify-content:space-between; align-items:center;">
+                  <div><div class="card-tag" style="color:var(--coral);">Profil Risiko Tinggi</div><div class="card-text" style="font-size:17px;">Default Y, Grade E, medis</div></div>
+                  <div class="stat-num red" style="font-size:48px;">100,00%</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <footer class="footer reveal d4">
+          <div><strong>Afrizal Ilza Munadhif</strong> &middot; Transparansi Prediksi Global &amp; Lokal</div>
+          <div class="page-num">10 / 12</div>
+        </footer>
+      </div>
+    </section>
+
+    <!-- SLIDE 11: DEMO PROTOTIPE & EVALUASI MODEL -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="frame-border"></div>
+        <header class="topbar reveal d1">
+          <div class="brand"><div class="brand-title">CekLayak AI</div></div>
+          <div class="chapter-pill">BAB IV &amp; V &middot; Demo Prototipe</div>
+        </header>
+        <div class="slide-body">
+          <div class="grid-60-40">
+            <div class="chart-frame app-shot reveal d2">
+              <img src="assets/ceklayak_app_demo.png" alt="Antarmuka CekLayak AI Streamlit" />
+            </div>
+            <div class="reveal d3">
+              <div class="kicker">Streamlit Suite &middot; IDR &harr; USD</div>
+              <h2 class="h2-title">Siap Demo &amp; <em>Evaluasi Kritis</em></h2>
+              <ul class="bullet-list" style="gap:18px;">
+                <li><strong>Fitur Prototipe Utama</strong><span>Simulasi individu, konversi Rupiah/USD, simulator What-If, Batch CSV &amp; laporan tata kelola.</span></li>
+                <li><strong>Kelebihan Model</strong><span>ROC-AUC 0,9479, terkalibrasi (Brier 0,0521), bebas leakage, &amp; transparan via SHAP.</span></li>
+                <li><strong>Keterbatasan</strong><span>Dataset berdenominasi USD sehingga butuh adaptasi data kredit domestik (SLIK OJK).</span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <footer class="footer reveal d4">
+          <div><strong>Afrizal Ilza Munadhif</strong> &middot; Serving Lokal HistGB: ROC-AUC 0,9421 &middot; Akurasi 93,55%</div>
+          <div class="page-num">11 / 12</div>
+        </footer>
+      </div>
+    </section>
+
+    <!-- SLIDE 12: BAB VI KESIMPULAN & SARAN -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="frame-border"></div>
+        <header class="topbar reveal d1">
+          <div class="brand"><div class="brand-title">CekLayak AI</div></div>
+          <div class="chapter-pill">BAB VI &middot; Kesimpulan &amp; Saran</div>
+        </header>
+        <div class="slide-body">
+          <div class="kicker reveal d1">Penutup &amp; Arah Pengembangan</div>
+          <h2 class="h1-hero reveal d2" style="font-size:80px; margin-bottom:34px;">Siap Diterapkan sebagai <em>Pre-Screening</em> Kredit Objektif</h2>
+          <div class="grid-2 reveal d3">
+            <div class="card emerald-card">
+              <div class="card-tag" style="color:var(--emerald);">Kesimpulan Utama</div>
+              <ul class="bullet-list" style="gap:14px;">
+                <li style="font-size:20px;"><strong>LightGBM Juara</strong> — Test ROC-AUC 0,9479, PR-AUC 0,9051, Akurasi 93,61%.</li>
+                <li style="font-size:20px;"><strong>Efisiensi Biaya -78,27%</strong> lewat kalibrasi isotonik &amp; ambang 5:1.</li>
+                <li style="font-size:20px;"><strong>End-to-End Teruji</strong> dari audit data mentah hingga aplikasi CekLayak AI.</li>
+              </ul>
+            </div>
+            <div class="card gold-card">
+              <div class="card-tag">Saran Pengembangan</div>
+              <ul class="bullet-list" style="gap:14px;">
+                <li style="font-size:20px;"><strong>Retraining Data Domestik</strong> (koperasi / SLIK OJK teranonimisasi).</li>
+                <li style="font-size:20px;"><strong>Monitoring Drift &amp; Fairness</strong> untuk kepatuhan regulasi berkala.</li>
+                <li style="font-size:20px;"><strong>Ekspansi Fitur Arus Kas</strong> &amp; kendali keputusan human-in-the-loop.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="reveal d4" style="margin-top:34px; text-align:center; font-family:var(--font-mono); font-size:18px; letter-spacing:0.16em; color:var(--gold-light);">
+            TERIMA KASIH &middot; SESI DEMONSTRASI &amp; TANYA JAWAB
+          </div>
+        </div>
+        <footer class="footer reveal d4">
+          <div><strong>Afrizal Ilza Munadhif</strong> &middot; NIM 231240001420 &middot; UNISNU Jepara</div>
+          <div class="page-num">12 / 12</div>
+        </footer>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- Navigation controls outside fixed stage -->
+<nav class="deck-controls" aria-label="Navigasi Slide">
+  <button id="prevBtn" type="button">&larr; PREV</button>
+  <span id="slideCounter">01 / 12</span>
+  <button id="nextBtn" type="button">NEXT &rarr;</button>
+</nav>
+
+<script>
+/* ===========================================
+   SLIDE PRESENTATION CONTROLLER
+   =========================================== */
+class SlidePresentation {
+    constructor() {
+        this.slides = Array.from(document.querySelectorAll('.slide'));
+        this.stage = document.getElementById('deckStage');
+        this.counter = document.getElementById('slideCounter');
+        this.current = 0;
+        this.isEditing = false;
+        this.setupScale();
+        this.setupNav();
+        this.setupEditor();
+        this.show(0);
+    }
+
+    setupScale() {
+        const update = () => {
+            const scale = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+            const x = (window.innerWidth - 1920 * scale) / 2;
+            const y = (window.innerHeight - 1080 * scale) / 2;
+            this.stage.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+        };
+        update();
+        window.addEventListener('resize', update);
+    }
+
+    show(index) {
+        this.current = Math.max(0, Math.min(index, this.slides.length - 1));
+        this.slides.forEach((s, i) => {
+            const active = i === this.current;
+            s.classList.toggle('active', active);
+            s.classList.toggle('visible', active);
+        });
+        const cur = String(this.current + 1).padStart(2, '0');
+        const tot = String(this.slides.length).padStart(2, '0');
+        this.counter.textContent = `${cur} / ${tot}`;
+    }
+
+    setupNav() {
+        document.getElementById('prevBtn').addEventListener('click', () => this.show(this.current - 1));
+        document.getElementById('nextBtn').addEventListener('click', () => this.show(this.current + 1));
+
+        document.addEventListener('keydown', (e) => {
+            if (this.isEditing) return;
+            if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(e.key)) {
+                e.preventDefault(); this.show(this.current + 1);
+            } else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) {
+                e.preventDefault(); this.show(this.current - 1);
+            } else if (e.key === 'Home') { this.show(0); }
+            else if (e.key === 'End') { this.show(this.slides.length - 1); }
+        });
+
+        let touchX = 0;
+        document.addEventListener('touchstart', (e) => { touchX = e.changedTouches[0].screenX; }, { passive: true });
+        document.addEventListener('touchend', (e) => {
+            const dx = e.changedTouches[0].screenX - touchX;
+            if (Math.abs(dx) > 60) this.show(this.current + (dx < 0 ? 1 : -1));
+        }, { passive: true });
+
+        let wheelLock = false;
+        document.addEventListener('wheel', (e) => {
+            if (wheelLock || Math.abs(e.deltaY) < 25) return;
+            wheelLock = true;
+            this.show(this.current + (e.deltaY > 0 ? 1 : -1));
+            setTimeout(() => { wheelLock = false; }, 350);
+        }, { passive: true });
+    }
+
+    setupEditor() {
+        const hotzone = document.querySelector('.edit-hotzone');
+        const toggleBtn = document.getElementById('editToggle');
+        let hideTimer = null;
+
+        const toggleEdit = () => {
+            this.isEditing = !this.isEditing;
+            document.body.classList.toggle('editing', this.isEditing);
+            toggleBtn.classList.toggle('active', this.isEditing);
+            toggleBtn.textContent = this.isEditing ? 'DONE' : 'EDIT';
+            document.querySelectorAll('h1, h2, p, li, td, .card-title, .stat-num').forEach(el => {
+                el.contentEditable = this.isEditing ? 'true' : 'false';
+            });
+        };
+
+        toggleBtn.addEventListener('click', toggleEdit);
+        hotzone.addEventListener('click', toggleEdit);
+        hotzone.addEventListener('mouseenter', () => { clearTimeout(hideTimer); toggleBtn.classList.add('show'); });
+        hotzone.addEventListener('mouseleave', () => {
+            hideTimer = setTimeout(() => { if (!this.isEditing) toggleBtn.classList.remove('show'); }, 400);
+        });
+        toggleBtn.addEventListener('mouseenter', () => clearTimeout(hideTimer));
+        toggleBtn.addEventListener('mouseleave', () => {
+            hideTimer = setTimeout(() => { if (!this.isEditing) toggleBtn.classList.remove('show'); }, 400);
+        });
+        document.addEventListener('keydown', (e) => {
+            if ((e.key === 'e' || e.key === 'E') && !e.ctrlKey && !e.metaKey) {
+                if (document.activeElement.getAttribute('contenteditable') !== 'true') toggleEdit();
+            }
+        });
+    }
+}
+
+new SlidePresentation();
+</script>
+</body>
+</html>

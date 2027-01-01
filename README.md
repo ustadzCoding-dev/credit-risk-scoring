@@ -21,7 +21,7 @@
 **CekLayak AI** adalah sistem Machine Learning *end-to-end* untuk penilaian kelayakan kredit (*credit risk underwriting*) yang dirancang dari tahap audit data mentah, rekayasa fitur bebas kebocoran data, pelatihan dan kalibrasi model di Kaggle Cloud, hingga aplikasi prototipe interaktif berbasis web bagi analis maupun pengguna awam.
 
 Pada lembaga keuangan (perbankan, koperasi simpan pinjam, maupun *FinTech lending*), proses seleksi kredit konvensional yang bergantung pada aturan statis menimbulkan dua kerugian ekonomi yang tidak simetris:
-- **Kerugian Kredit Macet (*Non-Performing Loan / False Negative*):** Meloloskan calon debitur yang berujung gagal bayar mengakibatkan hilangnya pokok pinjaman dan meningkatnya beban pencadangan kerugian. Dalam proyek ini dimodelkan rasio kerugian asimetris $\text{FN} : \text{FP} = 5 : 1$.
+- **Kerugian Kredit Macet (*Non-Performing Loan / False Negative*):** Meloloskan calon debitur yang berujung gagal bayar mengakibatkan hilangnya pokok pinjaman dan meningkatnya beban pencadangan kerugian. Dalam proyek ini dimodelkan rasio kerugian asimetris **FN : FP = 5 : 1**.
 - **Hilangnya Peluang Inklusi (*False Positive*):** Aturan manual yang terlalu kaku sering menolak calon peminjam potensial yang sesungguhnya mampu membayar cicilan tepat waktu.
 
 Melalui kombinasi **4 fitur rasio keuangan bebas *data leakage***, **kalibrasi probabilitas isotonik**, **optimasi ambang batas berbasis biaya (*cost-sensitive thresholding*)**, dan **Explainable AI**, sistem ini menghasilkan **ROC-AUC uji 0,9479**, **PR-AUC 0,9051**, serta menekan total eksposur biaya risiko hingga **78,27%** pada data uji *out-of-sample*.
@@ -54,10 +54,10 @@ Dataset awal berjumlah **32.581 baris** dan **12 atribut** (25.473 lancar / `78,
 
 #### 3.2 Rekayasa Fitur Deterministik (Bebas *Data Leakage*)
 Empat variabel rasio keuangan dibentuk secara deterministik pada level baris individual di `src/data_prep.py`:
-1. `loan_to_income_calc` $= \text{loan\_amnt} / \text{person\_income}$ — rasio eksakta pinjaman terhadap pendapatan tahunan untuk memperbaiki pembulatan `loan_percent_income`.
-2. `emp_stability_ratio` $= \text{person\_emp\_length} / \max(\text{person\_age} - 18, 1)$ — stabilitas pengalaman kerja relatif terhadap usia produktif dewasa.
-3. `interest_burden_ratio` $= (\text{loan\_amnt} \times \text{loan\_int\_rate} / 100) / \text{person\_income}$ — beban bunga tahunan relatif terhadap kapasitas pendapatan.
-4. `cred_hist_to_age_ratio` $= \text{cb\_person\_cred\_hist\_length} / \text{person\_age}$ — kematangan panjang riwayat kredit terhadap usia pemohon.
+1. `loan_to_income_calc = loan_amnt / person_income` — rasio eksakta pinjaman terhadap pendapatan tahunan untuk memperbaiki pembulatan `loan_percent_income`.
+2. `emp_stability_ratio = person_emp_length / max(person_age - 18, 1)` — stabilitas pengalaman kerja relatif terhadap usia produktif dewasa.
+3. `interest_burden_ratio = (loan_amnt × loan_int_rate / 100) / person_income` — beban bunga tahunan relatif terhadap kapasitas pendapatan.
+4. `cred_hist_to_age_ratio = cb_person_cred_hist_length / person_age` — kematangan panjang riwayat kredit terhadap usia pemohon.
 
 #### 3.3 Pola Risiko Domain Utama pada Data Bersih
 - **Kepemilikan Rumah (`person_home_ownership`):** Pemohon berstatus menyewa (`RENT`, `50,52%` data) mencatat tingkat gagal bayar **31,62%** vs KPR (`MORTGAGE`, `12,62%`) dan milik sendiri lunas (`OWN`, `7,49%`).
@@ -92,7 +92,7 @@ Eksperimen perbandingan 6 algoritma, *hyperparameter tuning* (`RandomizedSearchC
 | `subsample` | `0.9` | Fraksi acak baris tiap pohon untuk menekan korelasi error dan overfitting |
 | `colsample_bytree` | `0.75` | Fraksi acak fitur per pohon agar generalisasi antarfitur meningkat |
 
-#### 4.3 Evaluasi Akhir Data Uji (*Hold-Out Set*, $N = 6.483$)
+#### 4.3 Evaluasi Akhir Data Uji (*Hold-Out Set*, N = 6.483)
 
 | Skenario Operasi | Threshold | ROC-AUC | PR-AUC | Brier | Akurasi | Precision | Recall | F1-Score | Confusion Matrix (`TN / FP / FN / TP`) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -102,7 +102,7 @@ Eksperimen perbandingan 6 algoritma, *hyperparameter tuning* (`RandomizedSearchC
 | Local Serving (`HistGB`) | `0,65` | `0,9421` | `0,8965` | `0,0541` | `93,55%` | `98,73%` | `71,44%` | `82,90%` | `5.052 / 13 / 405 / 1.013` |
 
 #### 4.4 Dampak Bisnis, *Error Analysis*, & *Pre-Underwriting Ablation*
-- **Penghematan Biaya Risiko (`-78,27%`):** Tanpa penyaringan ML (*approve all*), beban kerugian mencapai `7.090` unit ($5 \times 1.418$); menolak semua (*reject all*) menanggung hilangnya peluang `5.065` unit. Model ML pada $\tau = 0,15$ menurunkan total biaya menjadi **`1.541` unit** ($5(187) + 1(606)$), memangkas *False Negative* hampir separuhnya dibanding ambang `0,45`.
+- **Penghematan Biaya Risiko (`-78,27%`):** Tanpa penyaringan ML (*approve all*), beban kerugian mencapai `7.090` unit (`5 × 1.418`); menolak semua (*reject all*) menanggung hilangnya peluang `5.065` unit. Model ML pada ambang `τ = 0,15` menurunkan total biaya menjadi **`1.541` unit** (`5 × 187 + 1 × 606`), memangkas *False Negative* hampir separuhnya dibanding ambang `0,45`.
 - **Studi Ablasi (*Pre-Underwriting* tanpa `loan_grade` & `loan_int_rate`):** Model tetap meraih **ROC-AUC uji `0,9038`**, **PR-AUC `0,8254`**, **Akurasi `89,63%`**, dan **F1 `70,08%`** (`TN=5.024, FP=41, FN=631, TP=787`), membuktikan daya prediksi kuat dari fitur fundamental pemohon sebelum skor kredit internal bank ditetapkan.
 
 ---
@@ -233,13 +233,13 @@ python -m src.build_report
 **CekLayak AI** is an end-to-end Machine Learning credit underwriting system built for **FinTech and Banking**—covering raw data forensic auditing, leak-free financial feature engineering, 6-model 5-fold stratified benchmarking, probability calibration, cost-sensitive decision thresholding, SHAP explainability, and an interactive **Streamlit** application designed for non-technical users.
 
 In real-world credit underwriting, static rule heuristics produce two asymmetric financial errors:
-- **Loan Default (*False Negative*):** Approving defaulting borrowers causes principal loss and collection overhead (modeled at a conservative cost ratio of $\text{FN}:\text{FP} = 5:1$).
+- **Loan Default (*False Negative*):** Approving defaulting borrowers causes principal loss and collection overhead (modeled at a conservative cost ratio of **FN : FP = 5 : 1**).
 - **Missed Credit Inclusion (*False Positive*):** Overly rigid screening rejects creditworthy applicants who would otherwise repay on schedule.
 
 ---
 
 ### 2. Data Auditing, Leak-Free Feature Engineering, & Domain Risk Signals
-- **Raw Data Audit (`32,581` $\rightarrow$ `32,411` clean rows):** Removed `165` exact duplicates and `5` physiological age anomalies (`person_age > 100`), nullified `2` impossible employment tenure values (`> 60` years) alongside natural missingness (`loan_int_rate` `9.56%`, `person_emp_length` `2.75%`) for train-only median imputation inside `scikit-learn`'s `ColumnTransformer`.
+- **Raw Data Audit (`32,581` → `32,411` clean rows):** Removed `165` exact duplicates and `5` physiological age anomalies (`person_age > 100`), nullified `2` impossible employment tenure values (`> 60` years) alongside natural missingness (`loan_int_rate` `9.56%`, `person_emp_length` `2.75%`) for train-only median imputation inside `scikit-learn`'s `ColumnTransformer`.
 - **Stratified Split (`80:20`):** `25,928` training / `6,483` hold-out test records preserving identical `21.87%` default prevalence.
 - **Four Deterministic Domain Ratios:** `loan_to_income_calc`, `emp_stability_ratio`, `interest_burden_ratio`, and `cred_hist_to_age_ratio`.
 - **Observed Categorical Risk Patterns:** `RENT` applicants default at `31.62%` vs `OWN` at `7.49%`; `loan_grade` escalates monotonically from `A` (`9.96%`) to `D` (`59.06%`) and `G` (`98.44%`); prior default records (`Y`) default at `37.87%` vs clean bureau history (`N`) at `18.44%`.
@@ -265,7 +265,7 @@ In real-world credit underwriting, static rule heuristics produce two asymmetric
 
 ### 4. Prototype Features, Reproducibility, & Testing
 
-- **CekLayak AI Streamlit Suite (`app/streamlit_app.py`):** Features four operational tabs (*Individual Underwriting Simulation*, *Portfolio Analytics & Batch CSV Scoring*, *Model Governance & Diagnostics*, and *About Application*), automatic **IDR $\leftrightarrow$ USD** scaling, local feature attribution charts, and an interactive **What-If** loan reduction recommender.
+- **CekLayak AI Streamlit Suite (`app/streamlit_app.py`):** Features four operational tabs (*Individual Underwriting Simulation*, *Portfolio Analytics & Batch CSV Scoring*, *Model Governance & Diagnostics*, and *About Application*), automatic **IDR ↔ USD** scaling, local feature attribution charts, and an interactive **What-If** loan reduction recommender.
 - **Quick Start & Verification:**
   ```bash
   git clone https://github.com/ustadzCoding-dev/credit-risk-scoring.git
