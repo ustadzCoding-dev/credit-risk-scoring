@@ -181,18 +181,18 @@ def build_credit_part_b_blocks(metrics: Dict[str, Any]) -> List[DocBlock]:
     blocks: List[DocBlock] = []
 
     # ------------------------------------------------------------------
-    # BAB IV — IMPLEMENTASI DAN EKSPERIMEN
+    # BAB IV: IMPLEMENTASI DAN EKSPERIMEN
     # ------------------------------------------------------------------
-    blocks.append(HeadingBlock(level=2, text="BAB IV — Implementasi dan Eksperimen", page_break_before=True))
+    blocks.append(HeadingBlock(level=2, text="BAB IV: Implementasi dan Eksperimen", page_break_before=True))
 
     blocks.append(HeadingBlock(level=3, text="4.1 Lingkungan Komputasi dan Arsitektur Modular Kode Sumber"))
     blocks.append(
         ParagraphBlock(
             text=(
-                "Seluruh tahapan eksperimen pemodelan—mulai dari *5-Fold Stratified Cross-Validation* terhadap enam "
+                "Seluruh tahapan eksperimen pemodelan, mulai dari *5-Fold Stratified Cross-Validation* terhadap enam "
                 "algoritma kandidat, pencarian hiperparameter acak (`RandomizedSearchCV`), kalibrasi probabilitas "
                 "isotonik, studi ablasi *pre-underwriting*, kalkulasi nilai *TreeSHAP*, hingga perenderan tujuh "
-                f"visualisasi beresolusi 300 DPI—dieksekusi di lingkungan **Kaggle Notebook Cloud** (`{KAGGLE_NOTEBOOK_REF}`) "
+                f"visualisasi beresolusi 300 DPI, dieksekusi di lingkungan **Kaggle Notebook Cloud** (`{KAGGLE_NOTEBOOK_REF}`) "
                 "menggunakan Python 3.11, `scikit-learn 1.6.1`, `LightGBM 4.5.0`, `XGBoost`, dan `SHAP`. "
                 "Sementara itu, basis kode repositori lokal dirancang secara modular dengan pemisahan tanggung jawab "
                 "(*separation of concerns*) agar mudah diuji, diaudit, dan dipelihara pada produksi sebagaimana "
@@ -279,7 +279,7 @@ def build_credit_part_b_blocks(metrics: Dict[str, Any]) -> List[DocBlock]:
     best_param_rows = [
         [
             f"`{k}`",
-            _SEARCH_SPACE_MAP.get(k, "—"),
+            _SEARCH_SPACE_MAP.get(k, "-"),
             f"**`{v}`**",
             _PARAM_EXPLANATIONS.get(k, "Parameter kendali kompleksitas model *ensemble*."),
         ]
@@ -372,12 +372,12 @@ def build_credit_part_b_blocks(metrics: Dict[str, Any]) -> List[DocBlock]:
             caption="Tabel 12. Hasil Pengujian Otomatis Pytest dan Matriks Kepatuhan Indikator Capaian Capstone",
             headers=["Aspek Uji / Indikator Rubrik", "Bukti Implementasi & Modul Terkait", "Hasil Verifikasi Empiris"],
             rows=[
-                ["Uji 1: Invarian Audit & Pembersihan", "`test_raw_audit_and_cleaning_invariants` (`tests/test_pipeline.py`)", "**LULUS (`PASSED`)** — Nol duplikat tersisa, seluruh usia 18–100 thn, masa kerja ≤ 60 thn."],
-                ["Uji 2: Integritas Split & 4 Rasio Fitur", "`test_stratified_split_and_feature_engineering` (`src/data_prep.py`)", "**LULUS (`PASSED`)** — Selisih proporsi target latih vs uji `< 0,5%`; 4 rasio fitur lengkap."],
-                ["Uji 3: Inferensi Serving, 3-Tier & XAI", "`test_serving_model_inference_and_explainability` (`src/explainability.py`)", "**LULUS (`PASSED`)** — `prob_low < prob_high`, 5 faktor SHAP lokal valid, *What-If* aktif."],
-                ["Kebaruan Masalah Nyata & Data", "Masalah underwriting kredit asimetris 5:1 pada 32.581 observasi mentah", "**Terpenuhi** — Didokumentasikan pada BAB I & BAB III (`credit_risk_cleaned.csv`)."],
-                ["Komparasi Minimal 2 Algoritma & Teori", "6 keluarga algoritma di `src/modeling.py` + penurunan matematis BAB II", "**Terpenuhi** — Logistic Regression, CART, RF, HistGB, XGBoost, & LightGBM."],
-                ["Luaran Lengkap (Notebook, App, Repo, Laporan)", "`notebooks/*.ipynb` (output Kaggle), Streamlit UI, `.joblib/.pkl`, Laporan MD/DOCX", "**Terpenuhi** — Seluruh artefak sinkron dan tervalidasi."],
+                ["Uji 1: Invarian Audit & Pembersihan", "`test_raw_audit_and_cleaning_invariants` (`tests/test_pipeline.py`)", "**LULUS (`PASSED`)**: Nol duplikat tersisa, seluruh usia 18–100 thn, masa kerja ≤ 60 thn."],
+                ["Uji 2: Integritas Split & 4 Rasio Fitur", "`test_stratified_split_and_feature_engineering` (`src/data_prep.py`)", "**LULUS (`PASSED`)**: Selisih proporsi target latih vs uji `< 0,5%`; 4 rasio fitur lengkap."],
+                ["Uji 3: Inferensi Serving, 3-Tier & XAI", "`test_serving_model_inference_and_explainability` (`src/explainability.py`)", "**LULUS (`PASSED`)**: `prob_low < prob_high`, 5 faktor SHAP lokal valid, *What-If* aktif."],
+                ["Kebaruan Masalah Nyata & Data", "Masalah underwriting kredit asimetris 5:1 pada 32.581 observasi mentah", "**Terpenuhi**: Didokumentasikan pada BAB I & BAB III (`credit_risk_cleaned.csv`)."],
+                ["Komparasi Minimal 2 Algoritma & Teori", "6 keluarga algoritma di `src/modeling.py` + penurunan matematis BAB II", "**Terpenuhi**: Logistic Regression, CART, RF, HistGB, XGBoost, & LightGBM."],
+                ["Luaran Lengkap (Notebook, App, Repo, Laporan)", "`notebooks/*.ipynb` (output Kaggle), Streamlit UI, `.joblib/.pkl`, Laporan MD/DOCX", "**Terpenuhi**: Seluruh artefak sinkron dan tervalidasi."],
             ],
             col_widths_in=[1.8, 2.2, 2.4],
             font_size_pt=8.5,
@@ -385,9 +385,9 @@ def build_credit_part_b_blocks(metrics: Dict[str, Any]) -> List[DocBlock]:
     )
 
     # ------------------------------------------------------------------
-    # BAB V — HASIL, EVALUASI, DAN PEMBAHASAN
+    # BAB V: HASIL, EVALUASI, DAN PEMBAHASAN
     # ------------------------------------------------------------------
-    blocks.append(HeadingBlock(level=2, text="BAB V — Hasil, Evaluasi, dan Pembahasan", page_break_before=True))
+    blocks.append(HeadingBlock(level=2, text="BAB V: Hasil, Evaluasi, dan Pembahasan", page_break_before=True))
 
     blocks.append(HeadingBlock(level=3, text="5.1 Analisis Komparatif Enam Algoritma pada 5-Fold Stratified Cross-Validation"))
     blocks.append(
@@ -528,9 +528,9 @@ def build_credit_part_b_blocks(metrics: Dict[str, Any]) -> List[DocBlock]:
         )
     )
 
-    _append_threshold_math_proof(blocks, "Skenario A — Ambang Optimal F1-Score", t_f1["threshold"], cm_f1, t_f1)
-    _append_threshold_math_proof(blocks, "Skenario B — Ambang Default Standar", t_def["threshold"], cm_def, t_def)
-    _append_threshold_math_proof(blocks, "Skenario C — Ambang Optimal Biaya Bisnis (5:1)", t_cost["threshold"], cm_cost, t_cost)
+    _append_threshold_math_proof(blocks, "Skenario A: Ambang Optimal F1-Score", t_f1["threshold"], cm_f1, t_f1)
+    _append_threshold_math_proof(blocks, "Skenario B: Ambang Default Standar", t_def["threshold"], cm_def, t_def)
+    _append_threshold_math_proof(blocks, "Skenario C: Ambang Optimal Biaya Bisnis (5:1)", t_cost["threshold"], cm_cost, t_cost)
 
     blocks.append(
         ParagraphBlock(
@@ -685,7 +685,7 @@ def build_credit_part_b_blocks(metrics: Dict[str, Any]) -> List[DocBlock]:
     blocks.append(
         TableBlock(
             caption="Tabel 17. Spesifikasi Parameter, Probabilitas Terkalibrasi, dan Keputusan Underwriting Tiga Profil Kasus Simulasi",
-            headers=["Dimensi Profil Pemohon", "Kasus 1 — Risiko Rendah", "Kasus 2 — Perbatasan (*Borderline*)", "Kasus 3 — Risiko Tinggi"],
+            headers=["Dimensi Profil Pemohon", "Kasus 1: Risiko Rendah", "Kasus 2: Perbatasan (*Borderline*)", "Kasus 3: Risiko Tinggi"],
             rows=[
                 ["Usia & Lama Kerja", "34 thn | Bekerja 8,0 thn", "27 thn | Bekerja 3,0 thn", "23 thn | Bekerja 0,5 thn"],
                 ["Pendapatan / Tahun", f"{fmt_usd(85000)} ({fmt_idr_from_usd(85000, DEFAULT_USD_TO_IDR)})", f"{fmt_usd(42000)} ({fmt_idr_from_usd(42000, DEFAULT_USD_TO_IDR)})", f"{fmt_usd(24000)} ({fmt_idr_from_usd(24000, DEFAULT_USD_TO_IDR)})"],
@@ -726,7 +726,7 @@ def build_credit_part_b_blocks(metrics: Dict[str, Any]) -> List[DocBlock]:
                 "berbasis USD sehingga konversi kurs IDR (`Rp 16.000/USD`) hanya bertindak sebagai penyetara daya "
                 "beli kasar dan belum mencerminkan distribusi pendapatan riil Indonesia maupun aturan penjaminan SLIK OJK. "
                 "**Kedua (*Tata Kelola Human-in-the-Loop & Fairness*)**, sistem wajib diposisikan sebagai alat "
-                "*decision support*—bukan penolak otomatis mutlak tanpa hak sanggah—khususnya pada rentang risiko "
+                "*decision support*, bukan penolak otomatis mutlak tanpa hak sanggah, khususnya pada rentang risiko "
                 "sedang (`0,15 – 0,45`) agar terhindar dari diskriminasi tidak langsung terhadap kelompok usia muda "
                 "atau penyewa rumah. **Ketiga (*Protokol Pemantauan Drift*)**, institusi pengguna perlu memantau "
                 "*Population Stability Index (PSI)* pada fitur dominan (`loan_to_income_calc`, `person_income`, dan "
@@ -737,9 +737,9 @@ def build_credit_part_b_blocks(metrics: Dict[str, Any]) -> List[DocBlock]:
     )
 
     # ------------------------------------------------------------------
-    # BAB VI — KESIMPULAN DAN SARAN
+    # BAB VI: KESIMPULAN DAN SARAN
     # ------------------------------------------------------------------
-    blocks.append(HeadingBlock(level=2, text="BAB VI — Kesimpulan dan Saran", page_break_before=True))
+    blocks.append(HeadingBlock(level=2, text="BAB VI: Kesimpulan dan Saran", page_break_before=True))
 
     blocks.append(HeadingBlock(level=3, text="6.1 Kesimpulan"))
     blocks.append(
@@ -765,9 +765,9 @@ def build_credit_part_b_blocks(metrics: Dict[str, Any]) -> List[DocBlock]:
         BulletListBlock(
             ordered=True,
             items=[
-                "**Jangka Pendek — Kalibrasi Data Lokal Indonesia & Evaluasi Fairness:** Melakukan pelatihan ulang (*domain adaptation*) memakai data historis pengajuan kredit teranonimisasi dari lembaga keuangan Indonesia (termasuk variabel SLIK OJK) beserta audit metrik keadilan (*Demographic Parity* & *Equal Opportunity*) lintas kelompok usia.",
-                "**Jangka Menengah — Pemantauan Drift Otomatis (PSI & Brier Tracking):** Mengintegrasikan dasbor pemantauan *Population Stability Index (PSI)* dan kalibrasi *Brier Score* berkala sehingga perubahan suku bunga makro atau profil pemohon terdeteksi dini sebelum akurasi menurun (Siddiqi, 2017).",
-                "**Jangka Panjang — Integrasi Fitur Perilaku Arus Kas (*Open Banking*) & Reject Inference:** Memperkaya data statis aplikasi dengan agregasi transaksi arus kas bulanan, volatilitas saldo tabungan, serta teknik *reject inference* pada pengajuan yang sebelumnya ditolak (Khandani et al., 2010; Bhatore et al., 2020).",
+                "**Jangka Pendek (Kalibrasi Data Lokal Indonesia & Evaluasi Fairness):** Melakukan pelatihan ulang (*domain adaptation*) memakai data historis pengajuan kredit teranonimisasi dari lembaga keuangan Indonesia (termasuk variabel SLIK OJK) beserta audit metrik keadilan (*Demographic Parity* & *Equal Opportunity*) lintas kelompok usia.",
+                "**Jangka Menengah (Pemantauan Drift Otomatis PSI & Brier Tracking):** Mengintegrasikan dasbor pemantauan *Population Stability Index (PSI)* dan kalibrasi *Brier Score* berkala sehingga perubahan suku bunga makro atau profil pemohon terdeteksi dini sebelum akurasi menurun (Siddiqi, 2017).",
+                "**Jangka Panjang (Integrasi Fitur Perilaku Arus Kas Open Banking & Reject Inference):** Memperkaya data statis aplikasi dengan agregasi transaksi arus kas bulanan, volatilitas saldo tabungan, serta teknik *reject inference* pada pengajuan yang sebelumnya ditolak (Khandani et al., 2010; Bhatore et al., 2020).",
             ],
         )
     )

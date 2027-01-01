@@ -386,53 +386,32 @@ def _docx_clean_math_notation(text: str) -> str:
     return cleaned.replace("\\_", "_").replace("\\%", "%")
 
 
-def _append_text_segment_with_inline_math(
-    paragraph: Any,
-    text: str,
-    base_font: str,
-    base_size_pt: float,
-    force_bold: bool,
-    force_italic: bool,
-    color_rgb: Optional[RGBColor],
-    inline_omml_map: Optional[Dict[str, Any]] = None,
-) -> None:
-    """Append plain text and any embedded $...$ native OMML equations to paragraph."""
-    pos = 0
-    for m in _INLINE_MATH_RE.finditer(text):
-        if m.start() > pos:
-            plain = _docx_clean_math_notation(text[pos : m.start()])
-            if plain:
-                run = paragraph.add_run(plain)
-                run.font.name = base_font
-                run.font.size = Pt(base_size_pt)
-                run.bold = force_bold
-                run.italic = force_italic
-                if color_rgb:
-                    run.font.color.rgb = color_rgb
-        expr = m.group(1).strip()
-        if inline_omml_map and expr in inline_omml_map:
-            paragraph._p.append(copy.deepcopy(inline_omml_map[expr]))
-        else:
-            fallback = _latex_inline_to_unicode(expr)
-            run = paragraph.add_run(fallback)
-            run.font.name = "Cambria Math"
-            run.font.size = Pt(base_size_pt)
-            run.bold = force_bold
-            run.italic = force_italic
-            if color_rgb:
-                run.font.color.rgb = color_rgb
-        pos = m.end()
-
-    if pos < len(text):
-        tail = _docx_clean_math_notation(text[pos:])
-        if tail:
-            run = paragraph.add_run(tail)
-            run.font.name = base_font
-            run.font.size = Pt(base_size_pt)
-            run.bold = force_bold
-            run.italic = force_italic
-            if color_rgb:
-                run.font.color.rgb = color_rgb
+def _find_closing_star_delim(text: str, start: int, delim: str) -> int:
+    """Find matching closing '*', '**', or '***' while skipping `code` and $math$ spans."""
+    n = len(text)
+    k = start
+    while k < n:
+        ch = text[k]
+        if ch in ("`", "$"):
+            end = text.find(ch, k + 1)
+            k = (end + 1) if end != -1 else (k + 1)
+            continue
+        if ch == "*":
+            if delim == "***" and text.startswith("***", k):
+                return k
+            if delim == "**" and text.startswith("**", k):
+                # If closing *...* meets closing ** as '***', yield inner '*' to inner span
+                if text.startswith("***", k):
+                    return k + 1
+                return k
+            if delim == "*" and not text.startswith("**", k):
+                return k
+            # Skip run of unmatched stars so we don't rescan inside it
+            while k < n and text[k] == "*":
+                k += 1
+            continue
+        k += 1
+    return -1
 
 
 def _add_formatted_runs(
@@ -445,88 +424,102 @@ def _add_formatted_runs(
     color_rgb: Optional[RGBColor] = None,
     inline_omml_map: Optional[Dict[str, Any]] = None,
 ) -> None:
-    """Parse ***bold italic***, **bold**, *italic*, `code`, and $math$ spans."""
+    """Recursively parse `code`, $math$, ***bold+italic***, **bold**, and *italic* spans."""
+    n = len(text)
     pos = 0
-    for match in _INLINE_TOKEN_RE.finditer(text):
-        if match.start() > pos:
-            _append_text_segment_with_inline_math(
-                paragraph,
-                text[pos : match.start()],
-                base_font,
-                base_size_pt,
-                force_bold,
-                force_italic,
-                color_rgb,
-                inline_omml_map,
-            )
+    while pos < n:
+        # Locate next special opening marker among `, $, or *
+        next_pos = n
+        for ch in ("`", "$", "*"):
+            idx = text.find(ch, pos)
+            if idx != -1 and idx < next_pos:
+                next_pos = idx
 
-        token = match.group(0)
-        if token.startswith("***") and token.endswith("***"):
-            _append_text_segment_with_inline_math(
-                paragraph,
-                token[3:-3],
-                base_font,
-                base_size_pt,
-                True,
-                True,
-                color_rgb,
-                inline_omml_map,
-            )
-        elif token.startswith("**") and token.endswith("**"):
-            _append_text_segment_with_inline_math(
-                paragraph,
-                token[2:-2],
-                base_font,
-                base_size_pt,
-                True,
-                force_italic,
-                color_rgb,
-                inline_omml_map,
-            )
-        elif token.startswith("*") and token.endswith("*"):
-            _append_text_segment_with_inline_math(
-                paragraph,
-                token[1:-1],
-                base_font,
-                base_size_pt,
-                force_bold,
-                True,
-                color_rgb,
-                inline_omml_map,
-            )
-        elif token.startswith("`") and token.endswith("`"):
-            inner = token[1:-1]
-            run = paragraph.add_run(inner)
-            run.font.name = "Consolas"
-            run.font.size = Pt(max(base_size_pt - 1.5, 8.5))
-            run.bold = force_bold
-            run.italic = force_italic
-            run.font.color.rgb = color_rgb or RGBColor(0x1D, 0x35, 0x57)
-        elif token.startswith("$") and token.endswith("$"):
-            _append_text_segment_with_inline_math(
-                paragraph,
-                token,
-                base_font,
-                base_size_pt,
-                force_bold,
-                force_italic,
-                color_rgb,
-                inline_omml_map,
-            )
+        if next_pos > pos:
+            plain = _docx_clean_math_notation(text[pos:next_pos])
+            if plain:
+                run = paragraph.add_run(plain)
+                run.font.name = base_font
+                run.font.size = Pt(base_size_pt)
+                run.bold = force_bold
+                run.italic = force_italic
+                if color_rgb:
+                    run.font.color.rgb = color_rgb
+            pos = next_pos
+            if pos >= n:
+                break
 
-        pos = match.end()
+        ch = text[pos]
+        if ch == "`":
+            end = text.find("`", pos + 1)
+            if end != -1:
+                inner = text[pos + 1 : end]
+                run = paragraph.add_run(inner)
+                run.font.name = "Consolas"
+                run.font.size = Pt(max(base_size_pt - 1.5, 8.5))
+                run.bold = force_bold
+                run.italic = force_italic
+                run.font.color.rgb = color_rgb or RGBColor(0x1D, 0x35, 0x57)
+                pos = end + 1
+                continue
+        elif ch == "$":
+            end = text.find("$", pos + 1)
+            if end != -1 and "\n" not in text[pos + 1 : end]:
+                expr = text[pos + 1 : end].strip()
+                if inline_omml_map and expr in inline_omml_map:
+                    paragraph._p.append(copy.deepcopy(inline_omml_map[expr]))
+                else:
+                    fallback = _latex_inline_to_unicode(expr)
+                    run = paragraph.add_run(fallback)
+                    run.font.name = "Cambria Math"
+                    run.font.size = Pt(base_size_pt)
+                    run.bold = force_bold
+                    run.italic = force_italic
+                    if color_rgb:
+                        run.font.color.rgb = color_rgb
+                pos = end + 1
+                continue
+        elif ch == "*":
+            for delim, b_flag, i_flag in (
+                ("***", True, True),
+                ("**", True, force_italic),
+                ("*", force_bold, True),
+            ):
+                if text.startswith(delim, pos):
+                    end = _find_closing_star_delim(text, pos + len(delim), delim)
+                    if end != -1:
+                        _add_formatted_runs(
+                            paragraph,
+                            text[pos + len(delim) : end],
+                            base_font=base_font,
+                            base_size_pt=base_size_pt,
+                            force_bold=b_flag,
+                            force_italic=i_flag,
+                            color_rgb=color_rgb,
+                            inline_omml_map=inline_omml_map,
+                        )
+                        pos = end + len(delim)
+                        break
+            else:
+                run = paragraph.add_run("*")
+                run.font.name = base_font
+                run.font.size = Pt(base_size_pt)
+                run.bold = force_bold
+                run.italic = force_italic
+                if color_rgb:
+                    run.font.color.rgb = color_rgb
+                pos += 1
+            continue
 
-    if pos < len(text):
-        _append_text_segment_with_inline_math(
-            paragraph,
-            text[pos:],
-            base_font,
-            base_size_pt,
-            force_bold,
-            force_italic,
-            color_rgb,
-            inline_omml_map,
-        )
+        # Fallback literal single char if unclosed marker
+        run = paragraph.add_run(ch)
+        run.font.name = base_font
+        run.font.size = Pt(base_size_pt)
+        run.bold = force_bold
+        run.italic = force_italic
+        if color_rgb:
+            run.font.color.rgb = color_rgb
+        pos += 1
 
 
 # ---------------------------------------------------------------------------
@@ -602,7 +595,7 @@ def render_markdown(blocks: Sequence[DocBlock]) -> str:
             cover_lines = [
                 f"# {blk.main_title}",
                 "",
-                f"**{blk.doc_code} — Ujian Akhir Semester (UAS) Mata Kuliah {blk.course_name}**  ",
+                f"**{blk.doc_code} | Ujian Akhir Semester (UAS) Mata Kuliah {blk.course_name}**  ",
                 f"**Judul Proyek:** {blk.project_title}  ",
                 f"**Tema:** {blk.theme}  ",
                 f"**Jenis Permasalahan:** {blk.problem_type}  ",
@@ -730,7 +723,7 @@ def render_docx(blocks: Sequence[DocBlock], out_path: Path, header_label: str) -
             p_top = doc.add_paragraph()
             p_top.alignment = WD_ALIGN_PARAGRAPH.CENTER
             p_top.paragraph_format.line_spacing = 1.25
-            r_code = p_top.add_run(f"{blk.doc_code}\nUJIAN AKHIR SEMESTER (UAS) — MATA KULIAH {blk.course_name.upper()}")
+            r_code = p_top.add_run(f"{blk.doc_code}\nUJIAN AKHIR SEMESTER (UAS) MATA KULIAH {blk.course_name.upper()}")
             r_code.font.name = "Times New Roman"
             r_code.font.size = Pt(14)
             r_code.bold = True

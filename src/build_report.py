@@ -31,7 +31,7 @@ def build_markdown_report(metrics: Dict[str, Any]) -> str:
 def build_docx_report(metrics: Dict[str, Any], out_path: Path) -> None:
     """Build formal academic Word (.docx) report with 100% parity to Markdown."""
     header_label = (
-        f"CekLayak AI — Laporan Mini Capstone Project ({AUTHOR_INFO['name']} | {AUTHOR_INFO['university']})"
+        f"CekLayak AI: Laporan Mini Capstone Project ({AUTHOR_INFO['name']} | {AUTHOR_INFO['university']})"
     )
     render_docx(assemble_credit_report_blocks(metrics), out_path, header_label=header_label)
 
@@ -51,7 +51,7 @@ def main() -> None:
 
     docx_path = REPORT_DIR / "Laporan_Teknis_UAS_ML_Credit_Risk.docx"
     header_label = (
-        f"CekLayak AI — Laporan Mini Capstone Project ({AUTHOR_INFO['name']} | {AUTHOR_INFO['university']})"
+        f"CekLayak AI: Laporan Mini Capstone Project ({AUTHOR_INFO['name']} | {AUTHOR_INFO['university']})"
     )
     render_docx(blocks, docx_path, header_label=header_label)
     print("Generated:", md_path)

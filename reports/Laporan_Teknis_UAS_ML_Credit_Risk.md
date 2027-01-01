@@ -1,8 +1,8 @@
-# PREDIKSI RISIKO GAGAL BAYAR KREDIT BERBASIS MACHINE LEARNING TERKALIBRASI DAN EXPLAINABLE AI
+# PEMODELAN PENILAIAN KELAYAKAN KREDIT MENGGUNAKAN ALGORITMA GRADIENT BOOSTING DAN OPTIMASI BIAYA RISIKO
 
-**LAPORAN MINI CAPSTONE PROJECT — Ujian Akhir Semester (UAS) Mata Kuliah Machine Learning**  
-**Judul Proyek:** Aplikasi Pendukung Keputusan Kelayakan Kredit CekLayak AI Berbasis Web  
-**Tema:** Financial Technology (FinTech) — Prediksi Risiko Kredit & Kelayakan Pinjaman  
+**LAPORAN MINI CAPSTONE PROJECT | Ujian Akhir Semester (UAS) Mata Kuliah Machine Learning**  
+**Judul Proyek:** Rancang Bangun Aplikasi Underwriting FinTech CekLayak AI dengan Interpretasi SHAP  
+**Tema:** Financial Technology (FinTech): Prediksi Risiko Kredit & Kelayakan Pinjaman  
 **Jenis Permasalahan:** Supervised Binary Classification (Klasifikasi Biner Terawasi)  
 **Penulis / Peneliti:** Afrizal Ilza Munadhif (`NIM: 231240001420`)  
 **Program Studi / Institusi:** UNISNU Jepara  
@@ -40,7 +40,7 @@ Ringkasan eksekutif berikut menyajikan ikhtisar kuantitatif pencapaian utama pro
 | Dampak Ekonomi (Cost 5:1, thr = 0,15) | Biaya Turun 78,27% | Menekan eksposur kerugian dari 7,090 (*approve all*) menjadi 1,541 unit. |
 | Ketahanan Fitur (*Pre-Underwriting*) | Ablasi ROC-AUC 0,9038 | Tetap kuat tanpa atribut internal bank (`loan_grade` & `loan_int_rate`). |
 
-## BAB I — Pendahuluan
+## BAB I: Pendahuluan
 
 ### 1.1 Latar Belakang dan Urgensi Permasalahan
 
@@ -50,7 +50,7 @@ Bentuk kesalahan pertama adalah **kesalahan lolosnya peminjam berisiko (*False N
 
 Selain persoalan ketidakseimbangan biaya, data aplikasi kredit dunia nyata sering kali mengandung distribusi pendapatan yang sangat menceng ke kanan (*right-skewed*), nilai hilang pada suku bunga historis atau masa kerja, duplikasi entri sistemik, serta anomali pencatatan fisiologis seperti usia atau lama bekerja yang mustahil secara biologis. Apabila anomali dan statistik populasi tersebut tidak ditangani secara disiplin di dalam *pipeline* yang terisolasi dari himpunan data uji, model berpotensi mengalami kebocoran data (*data leakage*) dan menghasilkan estimasi performa semu saat diterapkan ke nasabah baru (Kaufman et al., 2012).
 
-Lebih jauh lagi, lembaga keuangan modern maupun regulator jasa keuangan menuntut aspek keterjelasan (*explainability*) pada setiap keputusan otomatis (Bhatore et al., 2020; Bussmann et al., 2021). Staf analis kredit dan calon nasabah di lapangan—khususnya pengguna non-teknis di Indonesia yang bertransaksi dalam satuan Rupiah (IDR)—tidak cukup hanya diberi label biner 'Ditolak' atau 'Disetujui'. Mereka membutuhkan skor probabilitas gagal bayar yang terkalibrasi jujur, penjabaran faktor pendorong utama keputusan tersebut, serta rekomendasi simulasi *What-If* mengenai berapa plafon pinjaman aman agar pengajuan dapat dipertimbangkan.
+Lebih jauh lagi, lembaga keuangan modern maupun regulator jasa keuangan menuntut aspek keterjelasan (*explainability*) pada setiap keputusan otomatis (Bhatore et al., 2020; Bussmann et al., 2021). Staf analis kredit dan calon nasabah di lapangan, khususnya pengguna non-teknis di Indonesia yang bertransaksi dalam satuan Rupiah (IDR), tidak cukup hanya diberi label biner 'Ditolak' atau 'Disetujui'. Mereka membutuhkan skor probabilitas gagal bayar yang terkalibrasi jujur, penjabaran faktor pendorong utama keputusan tersebut, serta rekomendasi simulasi *What-If* mengenai berapa plafon pinjaman aman agar pengajuan dapat dipertimbangkan.
 
 ### 1.2 Identifikasi Masalah dan Rumusan Masalah
 
@@ -86,7 +86,7 @@ Agar eksperimen tetap terfokus, terukur, dan dapat direproduksi secara ilmiah, p
 
 Laporan ini disusun ke dalam enam bab terstruktur: **BAB I Pendahuluan** menguraikan latar belakang, rumusan masalah, batasan, tujuan, dan manfaat proyek; **BAB II Landasan Teori dan Studi Literatur** membahas formulasi matematis keenam algoritma, kalibrasi, SHAP, serta tinjauan tujuh riset terdahulu; **BAB III Metodologi Penelitian** memaparkan kamus data, audit kualitas, EDA komparatif antar-kelas, rekayasa fitur, dan strategi pemisahan data; **BAB IV Implementasi dan Eksperimen** menjelaskan arsitektur kode modular, spesifikasi parameter, tuning, prototipe Streamlit, dan uji `pytest`; **BAB V Hasil, Evaluasi, dan Pembahasan** menyajikan pembuktian matematis pada tiga ambang batas, simulasi biaya lima skenario, uji ablasi, interpretasi SHAP dan tiga kasus profil, serta tata kelola *Model Card*; dan **BAB VI Kesimpulan dan Saran** merangkum temuan kunci beserta rekomendasi pengembangan lanjutan.
 
-## BAB II — Landasan Teori dan Studi Literatur
+## BAB II: Landasan Teori dan Studi Literatur
 
 ### 2.1 Kerangka Supervised Binary Classification, Empirical Risk Minimization, dan Bias–Variance Tradeoff
 
@@ -98,7 +98,7 @@ Suku pertama $\ell(y_i, h_\theta(\mathbf{x}_i))$ mengukur kesesuaian prediksi mo
 
 ### 2.2 Taksonomi Data Leakage dan Teori Prapemrosesan Data Tabular
 
-Kebocoran data (*data leakage*) didefinisikan oleh Kaufman et al. (2012) sebagai masuknya informasi tentang target prediksi ke dalam proses pelatihan model yang secara kausal atau operasional tidak tersedia saat inferensi dunia nyata dilakukan. Dalam praktiknya, kebocoran terbagi menjadi dua kategori utama: (a) ***Target Leakage***, yakni penggunaan fitur pasca-kejadian atau fitur pembentuk label yang mencerminkan hasil akhir pinjaman, dan (b) ***Train–Test Contamination***, yakni penghitungan statistik prapemrosesan—seperti nilai tengah imputasi atau parameter penskalaan—pada keseluruhan dataset sebelum pemisahan latih–uji, maupun adanya baris duplikat identik yang tersebar di kedua himpunan data.
+Kebocoran data (*data leakage*) didefinisikan oleh Kaufman et al. (2012) sebagai masuknya informasi tentang target prediksi ke dalam proses pelatihan model yang secara kausal atau operasional tidak tersedia saat inferensi dunia nyata dilakukan. Dalam praktiknya, kebocoran terbagi menjadi dua kategori utama: (a) ***Target Leakage***, yakni penggunaan fitur pasca-kejadian atau fitur pembentuk label yang mencerminkan hasil akhir pinjaman, dan (b) ***Train–Test Contamination***, yakni penghitungan statistik prapemrosesan (seperti nilai tengah imputasi atau parameter penskalaan) pada keseluruhan dataset sebelum pemisahan latih–uji, maupun adanya baris duplikat identik yang tersebar di kedua himpunan data.
 
 Untuk mencegah kontaminasi statistik, seluruh transformasi prapemrosesan harus dibungkus dalam `Pipeline` dan `ColumnTransformer` milik `scikit-learn` sehingga seluruh parameter transformasi diestimasi (*fit*) semata-mata pada *fold* data latih lalu diterapkan (*transform*) pada data validasi atau uji (Pedregosa et al., 2011). Pada variabel finansial yang menceng kanan (*right-skewed*) seperti pendapatan tahunan (`person_income`) dan suku bunga (`loan_int_rate`), imputasi menggunakan ***median*** jauh lebih tahan terhadap nilai ekstrem (*outlier*) dibandingkan rata-rata aritmetika (Hastie et al., 2009). Selanjutnya, fitur kategorikal nominal dan ordinal ditransformasikan menjadi vektor indikator biner melalui `OneHotEncoder(handle_unknown='ignore')`.
 
@@ -158,7 +158,7 @@ Keberadaan suku penalti kompleksitas jumlah daun $\gamma T$ serta bobot daun kua
 
 ### 2.4 Evaluasi Klasifikasi Imbalanced, Kalibrasi Isotonik, dan Bayes Cost-Sensitive Decisioning
 
-Karena kelas gagal bayar dalam *Credit Risk Dataset* bersifat minoritas (21,87%), metrik akurasi mentah (*raw accuracy*) dapat menyesatkan. Oleh karena itu, evaluasi kemampuan peringkat diskriminatif model memadukan **ROC-AUC**—yang mengukur probabilitas skor peminjam gagal bayar acak berada di atas skor peminjam lancar di seluruh rentang ambang batas (Fawcett, 2006)—dengan **PR-AUC (*Precision-Recall Area Under Curve*)**, yang terbukti jauh lebih sensitif dalam mengungkap lonjakan *False Positive* pada kelas minoritas (Saito & Rehmsmeier, 2015).
+Karena kelas gagal bayar dalam *Credit Risk Dataset* bersifat minoritas (21,87%), metrik akurasi mentah (*raw accuracy*) dapat menyesatkan. Oleh karena itu, evaluasi kemampuan peringkat diskriminatif model memadukan **ROC-AUC**, yang mengukur probabilitas skor peminjam gagal bayar acak berada di atas skor peminjam lancar di seluruh rentang ambang batas (Fawcett, 2006), dengan **PR-AUC (*Precision-Recall Area Under Curve*)**, yang terbukti jauh lebih sensitif dalam mengungkap lonjakan *False Positive* pada kelas minoritas (Saito & Rehmsmeier, 2015).
 
 Meskipun *Gradient Boosting* sangat unggul dalam peringkat diskriminatif (ROC-AUC), skor probabilitas mentahnya kerap mengalami distorsi berbentuk kurva sigmoid akibat *margin push* (Niculescu-Mizil & Caruana, 2005). Agar probabilitas risiko yang ditampilkan kepada analis kredit merefleksikan frekuensi gagal bayar aktual (*calibrated probability*), diterapkan **Kalibrasi Isotonik** berbasis algoritma *Pool Adjacent Violators Algorithm (PAVA)* yang mempelajari fungsi tangga monoton non-parametrik $m(f_i)$ guna meminimalkan kuadrat galat probabilistik (**Brier Score**) (Brier, 1950; Niculescu-Mizil & Caruana, 2005):
 
@@ -195,7 +195,7 @@ Dalam skala perbandingan yang lebih luas terhadap 41 klasifikator pada delapan d
 | Bussmann et al. (2021) | Kredit P2P & UKM Fintech Eropa | XGBoost + Shapley Correlation Networks (XAI) | Membuktikan Shapley value mampu menjelaskan risiko kredit secara transparan dan patuh audit. | Tidak menguji studi ablasi pre-underwriting serta kalkulasi pengurangan biaya 5:1. |
 | **CekLayak AI (2026)** | **Credit Risk Dataset (32.411 baris bersih)** | **6 Model + LightGBM Tuned + Isotonic + Cost 5:1 + TreeSHAP** | **ROC-AUC 0,9479, PR-AUC 0,9051, Brier 0,0521, reduksi biaya 78,27%, ablasi 0,9038.** | **Menyatukan akurasi, pembuktian matematis, XAI lokal, dan prototipe IDR/USD.** |
 
-## BAB III — Metodologi Penelitian
+## BAB III: Metodologi Penelitian
 
 ### 3.1 Alur dan Desain Metodologi Penelitian End-to-End
 
@@ -236,7 +236,7 @@ Kebijakan pembersihan dirancang konservatif: alih-alih menghapus dua baris yang 
 
 | Tahap Audit & Pembersihan Data | Jumlah Terdampak | Sisa Baris | Rasional Teknis |
 | :--- | :--- | :--- | :--- |
-| Dataset Mentah Awal (*Raw CSV*) | — | 32,581 | Total observasi awal (Lancar 78,18% / Gagal Bayar 21,82%). |
+| Dataset Mentah Awal (*Raw CSV*) | - | 32,581 | Total observasi awal (Lancar 78,18% / Gagal Bayar 21,82%). |
 | Penghapusan Duplikat Identik | -165 | 32,416 | Mencegah kebocoran *duplicate row leakage* antara latih & uji. |
 | Penghapusan Anomali Usia (> 100 tahun) | -5 | 32,411 | Menghapus rekor biologis mustahil (usia hingga 144 tahun). |
 | Nullifikasi Anomali Masa Kerja (> 60 tahun) | 2 diubah NaN | 32,411 | Diubah ke `NaN` (rekam hingga 123 tahun) agar diimputasi median fold. |
@@ -338,11 +338,11 @@ Himpunan data bersih berjumlah 32,411 baris dibagi menjadi 80% data latih dan 20
 | Himpunan Latih (*Training 80%*) | 25.928 | 20.257 | 5.671 | 21,87% |
 | **Himpunan Uji (*Hold-Out 20%*)** | **6.483** | **5.065** | **1.418** | **21,87%** |
 
-## BAB IV — Implementasi dan Eksperimen
+## BAB IV: Implementasi dan Eksperimen
 
 ### 4.1 Lingkungan Komputasi dan Arsitektur Modular Kode Sumber
 
-Seluruh tahapan eksperimen pemodelan—mulai dari *5-Fold Stratified Cross-Validation* terhadap enam algoritma kandidat, pencarian hiperparameter acak (`RandomizedSearchCV`), kalibrasi probabilitas isotonik, studi ablasi *pre-underwriting*, kalkulasi nilai *TreeSHAP*, hingga perenderan tujuh visualisasi beresolusi 300 DPI—dieksekusi di lingkungan **Kaggle Notebook Cloud** (`afrizalilzamunadhif/uas-ml-credit-risk-scoring`) menggunakan Python 3.11, `scikit-learn 1.6.1`, `LightGBM 4.5.0`, `XGBoost`, dan `SHAP`. Sementara itu, basis kode repositori lokal dirancang secara modular dengan pemisahan tanggung jawab (*separation of concerns*) agar mudah diuji, diaudit, dan dipelihara pada produksi sebagaimana tercantum pada **Tabel 9**.
+Seluruh tahapan eksperimen pemodelan, mulai dari *5-Fold Stratified Cross-Validation* terhadap enam algoritma kandidat, pencarian hiperparameter acak (`RandomizedSearchCV`), kalibrasi probabilitas isotonik, studi ablasi *pre-underwriting*, kalkulasi nilai *TreeSHAP*, hingga perenderan tujuh visualisasi beresolusi 300 DPI, dieksekusi di lingkungan **Kaggle Notebook Cloud** (`afrizalilzamunadhif/uas-ml-credit-risk-scoring`) menggunakan Python 3.11, `scikit-learn 1.6.1`, `LightGBM 4.5.0`, `XGBoost`, dan `SHAP`. Sementara itu, basis kode repositori lokal dirancang secara modular dengan pemisahan tanggung jawab (*separation of concerns*) agar mudah diuji, diaudit, dan dipelihara pada produksi sebagaimana tercantum pada **Tabel 9**.
 
 **Tabel 9. Arsitektur Modular Kode Sumber dan Artefak Sistem CekLayak AI**
 
@@ -412,14 +412,14 @@ Seluruh fungsi kritis pada *pipeline* data, *feature engineering*, model *servin
 
 | Aspek Uji / Indikator Rubrik | Bukti Implementasi & Modul Terkait | Hasil Verifikasi Empiris |
 | :--- | :--- | :--- |
-| Uji 1: Invarian Audit & Pembersihan | `test_raw_audit_and_cleaning_invariants` (`tests/test_pipeline.py`) | **LULUS (`PASSED`)** — Nol duplikat tersisa, seluruh usia 18–100 thn, masa kerja ≤ 60 thn. |
-| Uji 2: Integritas Split & 4 Rasio Fitur | `test_stratified_split_and_feature_engineering` (`src/data_prep.py`) | **LULUS (`PASSED`)** — Selisih proporsi target latih vs uji `< 0,5%`; 4 rasio fitur lengkap. |
-| Uji 3: Inferensi Serving, 3-Tier & XAI | `test_serving_model_inference_and_explainability` (`src/explainability.py`) | **LULUS (`PASSED`)** — `prob_low < prob_high`, 5 faktor SHAP lokal valid, *What-If* aktif. |
-| Kebaruan Masalah Nyata & Data | Masalah underwriting kredit asimetris 5:1 pada 32.581 observasi mentah | **Terpenuhi** — Didokumentasikan pada BAB I & BAB III (`credit_risk_cleaned.csv`). |
-| Komparasi Minimal 2 Algoritma & Teori | 6 keluarga algoritma di `src/modeling.py` + penurunan matematis BAB II | **Terpenuhi** — Logistic Regression, CART, RF, HistGB, XGBoost, & LightGBM. |
-| Luaran Lengkap (Notebook, App, Repo, Laporan) | `notebooks/*.ipynb` (output Kaggle), Streamlit UI, `.joblib/.pkl`, Laporan MD/DOCX | **Terpenuhi** — Seluruh artefak sinkron dan tervalidasi. |
+| Uji 1: Invarian Audit & Pembersihan | `test_raw_audit_and_cleaning_invariants` (`tests/test_pipeline.py`) | **LULUS (`PASSED`)**: Nol duplikat tersisa, seluruh usia 18–100 thn, masa kerja ≤ 60 thn. |
+| Uji 2: Integritas Split & 4 Rasio Fitur | `test_stratified_split_and_feature_engineering` (`src/data_prep.py`) | **LULUS (`PASSED`)**: Selisih proporsi target latih vs uji `< 0,5%`; 4 rasio fitur lengkap. |
+| Uji 3: Inferensi Serving, 3-Tier & XAI | `test_serving_model_inference_and_explainability` (`src/explainability.py`) | **LULUS (`PASSED`)**: `prob_low < prob_high`, 5 faktor SHAP lokal valid, *What-If* aktif. |
+| Kebaruan Masalah Nyata & Data | Masalah underwriting kredit asimetris 5:1 pada 32.581 observasi mentah | **Terpenuhi**: Didokumentasikan pada BAB I & BAB III (`credit_risk_cleaned.csv`). |
+| Komparasi Minimal 2 Algoritma & Teori | 6 keluarga algoritma di `src/modeling.py` + penurunan matematis BAB II | **Terpenuhi**: Logistic Regression, CART, RF, HistGB, XGBoost, & LightGBM. |
+| Luaran Lengkap (Notebook, App, Repo, Laporan) | `notebooks/*.ipynb` (output Kaggle), Streamlit UI, `.joblib/.pkl`, Laporan MD/DOCX | **Terpenuhi**: Seluruh artefak sinkron dan tervalidasi. |
 
-## BAB V — Hasil, Evaluasi, dan Pembahasan
+## BAB V: Hasil, Evaluasi, dan Pembahasan
 
 ### 5.1 Analisis Komparatif Enam Algoritma pada 5-Fold Stratified Cross-Validation
 
@@ -454,7 +454,7 @@ Model juara **LightGBM** hasil *tuning* (`CV ROC-AUC 0,9490`) dan kalibrasi isot
 | **Optimal Biaya (5:1)** | **0,15** | 0,9479 | 0,9051 | 0,0521 | 87,77% | 67,01% | **86,81%** | 75,64% | 4,459 / 606 / 187 / 1,231 |
 | Local Serving (`HistGB`) | 0,65 | 0,9421 | 0,8965 | 0,0541 | 93,55% | 98,73% | 71,44% | 82,90% | 5.052 / 13 / 405 / 1.013 |
 
-**Skenario A — Ambang Optimal F1-Score ($\tau = 0,45$):** Menghasilkan kuadran `TN = 5,027`, `FP = 38`, `FN = 376`, dan `TP = 1,042` pada $N = 6,483$ data uji (`TN + FP = 5,065` pemohon lancar aktual; `FN + TP = 1,418` pemohon gagal bayar aktual).
+**Skenario A: Ambang Optimal F1-Score ($\tau = 0,45$):** Menghasilkan kuadran `TN = 5,027`, `FP = 38`, `FN = 376`, dan `TP = 1,042` pada $N = 6,483$ data uji (`TN + FP = 5,065` pemohon lancar aktual; `FN + TP = 1,418` pemohon gagal bayar aktual).
 
 $$\text{Accuracy} = \frac{1,042 + 5,027}{6,483} = \frac{6,069}{6,483} = 0,936141 \; (93,61\%) \quad [\text{sklearn: } 93,61\%]$$
 
@@ -464,7 +464,7 @@ $$\text{Recall} = \frac{1,042}{1,042 + 376} = \frac{1,042}{1,418} = 0,734838 \; 
 
 $$\text{Specificity} = \frac{5,027}{5,065} = 0,992498 \; (99,25\%), \qquad F_1 = \frac{2 \times 0,964815 \times 0,734838}{0,964815 + 0,734838} = 0,834267 \; (83,43\%) \quad [\text{sklearn: } 83,43\%]$$
 
-**Skenario B — Ambang Default Standar ($\tau = 0,50$):** Menghasilkan kuadran `TN = 5,032`, `FP = 33`, `FN = 387`, dan `TP = 1,031` pada $N = 6,483$ data uji (`TN + FP = 5,065` pemohon lancar aktual; `FN + TP = 1,418` pemohon gagal bayar aktual).
+**Skenario B: Ambang Default Standar ($\tau = 0,50$):** Menghasilkan kuadran `TN = 5,032`, `FP = 33`, `FN = 387`, dan `TP = 1,031` pada $N = 6,483$ data uji (`TN + FP = 5,065` pemohon lancar aktual; `FN + TP = 1,418` pemohon gagal bayar aktual).
 
 $$\text{Accuracy} = \frac{1,031 + 5,032}{6,483} = \frac{6,063}{6,483} = 0,935215 \; (93,52\%) \quad [\text{sklearn: } 93,52\%]$$
 
@@ -474,7 +474,7 @@ $$\text{Recall} = \frac{1,031}{1,031 + 387} = \frac{1,031}{1,418} = 0,727080 \; 
 
 $$\text{Specificity} = \frac{5,032}{5,065} = 0,993485 \; (99,35\%), \qquad F_1 = \frac{2 \times 0,968985 \times 0,727080}{0,968985 + 0,727080} = 0,830782 \; (83,08\%) \quad [\text{sklearn: } 83,08\%]$$
 
-**Skenario C — Ambang Optimal Biaya Bisnis (5:1) ($\tau = 0,15$):** Menghasilkan kuadran `TN = 4,459`, `FP = 606`, `FN = 187`, dan `TP = 1,231` pada $N = 6,483$ data uji (`TN + FP = 5,065` pemohon lancar aktual; `FN + TP = 1,418` pemohon gagal bayar aktual).
+**Skenario C: Ambang Optimal Biaya Bisnis (5:1) ($\tau = 0,15$):** Menghasilkan kuadran `TN = 4,459`, `FP = 606`, `FN = 187`, dan `TP = 1,231` pada $N = 6,483$ data uji (`TN + FP = 5,065` pemohon lancar aktual; `FN + TP = 1,418` pemohon gagal bayar aktual).
 
 $$\text{Accuracy} = \frac{1,231 + 4,459}{6,483} = \frac{5,690}{6,483} = 0,877680 \; (87,77\%) \quad [\text{sklearn: } 87,77\%]$$
 
@@ -536,7 +536,7 @@ Selanjutnya, perilaku keputusan model diverifikasi pada tiga profil pemohon simu
 
 **Tabel 17. Spesifikasi Parameter, Probabilitas Terkalibrasi, dan Keputusan Underwriting Tiga Profil Kasus Simulasi**
 
-| Dimensi Profil Pemohon | Kasus 1 — Risiko Rendah | Kasus 2 — Perbatasan (*Borderline*) | Kasus 3 — Risiko Tinggi |
+| Dimensi Profil Pemohon | Kasus 1: Risiko Rendah | Kasus 2: Perbatasan (*Borderline*) | Kasus 3: Risiko Tinggi |
 | :--- | :--- | :--- | :--- |
 | Usia & Lama Kerja | 34 thn | Bekerja 8,0 thn | 27 thn | Bekerja 3,0 thn | 23 thn | Bekerja 0,5 thn |
 | Pendapatan / Tahun | USD 85.000 (Rp 1.360.000.000) | USD 42.000 (Rp 672.000.000) | USD 24.000 (Rp 384.000.000) |
@@ -550,9 +550,9 @@ Selanjutnya, perilaku keputusan model diverifikasi pada tiga profil pemohon simu
 
 Secara menyeluruh, sistem **CekLayak AI** menunjukkan keunggulan kompetitif pada empat aspek utama: (1) kapasitas diskriminatif tinggi (ROC-AUC `0,9479`, PR-AUC `0,9051`), (2) kalibrasi probabilitas tepercaya (Brier `0,0521`), (3) rekayasa *pipeline* 100% bebas *data leakage*, dan (4) keterbukaan penjelasan *TreeSHAP* serta rekomendasi penurunan plafon *What-If* yang memanusiakan keputusan penolakan kredit (Bussmann et al., 2021).
 
-Meskipun demikian, mengacu pada standar tata kelola *credit scoring* industri (Siddiqi, 2017; Thomas et al., 2017), terdapat tiga prasyarat kritis sebelum penerapan komersial skala penuh: **Pertama (*Domain & Covariate Shift*)**, model dilatih pada data biro kredit berbahasa Inggris berbasis USD sehingga konversi kurs IDR (`Rp 16.000/USD`) hanya bertindak sebagai penyetara daya beli kasar dan belum mencerminkan distribusi pendapatan riil Indonesia maupun aturan penjaminan SLIK OJK. **Kedua (*Tata Kelola Human-in-the-Loop & Fairness*)**, sistem wajib diposisikan sebagai alat *decision support*—bukan penolak otomatis mutlak tanpa hak sanggah—khususnya pada rentang risiko sedang (`0,15 – 0,45`) agar terhindar dari diskriminasi tidak langsung terhadap kelompok usia muda atau penyewa rumah. **Ketiga (*Protokol Pemantauan Drift*)**, institusi pengguna perlu memantau *Population Stability Index (PSI)* pada fitur dominan (`loan_to_income_calc`, `person_income`, dan `loan_int_rate`) secara kuartalan dan memicu pelatihan ulang (*retraining*) serta kalibrasi isotonik ulang apabila terjadi pergeseran suku bunga acuan makroekonomi.
+Meskipun demikian, mengacu pada standar tata kelola *credit scoring* industri (Siddiqi, 2017; Thomas et al., 2017), terdapat tiga prasyarat kritis sebelum penerapan komersial skala penuh: **Pertama (*Domain & Covariate Shift*)**, model dilatih pada data biro kredit berbahasa Inggris berbasis USD sehingga konversi kurs IDR (`Rp 16.000/USD`) hanya bertindak sebagai penyetara daya beli kasar dan belum mencerminkan distribusi pendapatan riil Indonesia maupun aturan penjaminan SLIK OJK. **Kedua (*Tata Kelola Human-in-the-Loop & Fairness*)**, sistem wajib diposisikan sebagai alat *decision support*, bukan penolak otomatis mutlak tanpa hak sanggah, khususnya pada rentang risiko sedang (`0,15 – 0,45`) agar terhindar dari diskriminasi tidak langsung terhadap kelompok usia muda atau penyewa rumah. **Ketiga (*Protokol Pemantauan Drift*)**, institusi pengguna perlu memantau *Population Stability Index (PSI)* pada fitur dominan (`loan_to_income_calc`, `person_income`, dan `loan_int_rate`) secara kuartalan dan memicu pelatihan ulang (*retraining*) serta kalibrasi isotonik ulang apabila terjadi pergeseran suku bunga acuan makroekonomi.
 
-## BAB VI — Kesimpulan dan Saran
+## BAB VI: Kesimpulan dan Saran
 
 ### 6.1 Kesimpulan
 
@@ -566,9 +566,9 @@ Berdasarkan seluruh rangkaian audit data, pemodelan, pengujian matematis, dan im
 
 ### 6.2 Keterbatasan dan Saran Pengembangan
 
-1. **Jangka Pendek — Kalibrasi Data Lokal Indonesia & Evaluasi Fairness:** Melakukan pelatihan ulang (*domain adaptation*) memakai data historis pengajuan kredit teranonimisasi dari lembaga keuangan Indonesia (termasuk variabel SLIK OJK) beserta audit metrik keadilan (*Demographic Parity* & *Equal Opportunity*) lintas kelompok usia.
-2. **Jangka Menengah — Pemantauan Drift Otomatis (PSI & Brier Tracking):** Mengintegrasikan dasbor pemantauan *Population Stability Index (PSI)* dan kalibrasi *Brier Score* berkala sehingga perubahan suku bunga makro atau profil pemohon terdeteksi dini sebelum akurasi menurun (Siddiqi, 2017).
-3. **Jangka Panjang — Integrasi Fitur Perilaku Arus Kas (*Open Banking*) & Reject Inference:** Memperkaya data statis aplikasi dengan agregasi transaksi arus kas bulanan, volatilitas saldo tabungan, serta teknik *reject inference* pada pengajuan yang sebelumnya ditolak (Khandani et al., 2010; Bhatore et al., 2020).
+1. **Jangka Pendek (Kalibrasi Data Lokal Indonesia & Evaluasi Fairness):** Melakukan pelatihan ulang (*domain adaptation*) memakai data historis pengajuan kredit teranonimisasi dari lembaga keuangan Indonesia (termasuk variabel SLIK OJK) beserta audit metrik keadilan (*Demographic Parity* & *Equal Opportunity*) lintas kelompok usia.
+2. **Jangka Menengah (Pemantauan Drift Otomatis PSI & Brier Tracking):** Mengintegrasikan dasbor pemantauan *Population Stability Index (PSI)* dan kalibrasi *Brier Score* berkala sehingga perubahan suku bunga makro atau profil pemohon terdeteksi dini sebelum akurasi menurun (Siddiqi, 2017).
+3. **Jangka Panjang (Integrasi Fitur Perilaku Arus Kas Open Banking & Reject Inference):** Memperkaya data statis aplikasi dengan agregasi transaksi arus kas bulanan, volatilitas saldo tabungan, serta teknik *reject inference* pada pengajuan yang sebelumnya ditolak (Khandani et al., 2010; Bhatore et al., 2020).
 
 ## Daftar Pustaka
 

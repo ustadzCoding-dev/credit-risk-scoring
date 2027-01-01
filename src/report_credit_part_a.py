@@ -251,13 +251,13 @@ def build_credit_part_a_blocks(
     blocks.append(
         CoverPageBlock(
             main_title=(
-                "PREDIKSI RISIKO GAGAL BAYAR KREDIT BERBASIS MACHINE LEARNING "
-                "TERKALIBRASI DAN EXPLAINABLE AI"
+                "PEMODELAN PENILAIAN KELAYAKAN KREDIT MENGGUNAKAN ALGORITMA "
+                "GRADIENT BOOSTING DAN OPTIMASI BIAYA RISIKO"
             ),
             project_title=(
-                "Aplikasi Pendukung Keputusan Kelayakan Kredit CekLayak AI Berbasis Web"
+                "Rancang Bangun Aplikasi Underwriting FinTech CekLayak AI dengan Interpretasi SHAP"
             ),
-            theme="Financial Technology (FinTech) — Prediksi Risiko Kredit & Kelayakan Pinjaman",
+            theme="Financial Technology (FinTech): Prediksi Risiko Kredit & Kelayakan Pinjaman",
             problem_type="Supervised Binary Classification (Klasifikasi Biner Terawasi)",
             author_name=AUTHOR_INFO["name"],
             author_nim=AUTHOR_INFO["nim"],
@@ -412,9 +412,9 @@ def build_credit_part_a_blocks(
     )
 
     # ------------------------------------------------------------------
-    # BAB I — PENDAHULUAN
+    # BAB I: PENDAHULUAN
     # ------------------------------------------------------------------
-    blocks.append(HeadingBlock(level=2, text="BAB I — Pendahuluan", page_break_before=True))
+    blocks.append(HeadingBlock(level=2, text="BAB I: Pendahuluan", page_break_before=True))
 
     blocks.append(HeadingBlock(level=3, text="1.1 Latar Belakang dan Urgensi Permasalahan"))
     blocks.append(
@@ -465,8 +465,8 @@ def build_credit_part_a_blocks(
             text=(
                 "Lebih jauh lagi, lembaga keuangan modern maupun regulator jasa keuangan menuntut aspek "
                 "keterjelasan (*explainability*) pada setiap keputusan otomatis (Bhatore et al., 2020; "
-                "Bussmann et al., 2021). Staf analis kredit dan calon nasabah di lapangan—khususnya pengguna "
-                "non-teknis di Indonesia yang bertransaksi dalam satuan Rupiah (IDR)—tidak cukup hanya diberi "
+                "Bussmann et al., 2021). Staf analis kredit dan calon nasabah di lapangan, khususnya pengguna "
+                "non-teknis di Indonesia yang bertransaksi dalam satuan Rupiah (IDR), tidak cukup hanya diberi "
                 "label biner 'Ditolak' atau 'Disetujui'. Mereka membutuhkan skor probabilitas gagal bayar yang "
                 "terkalibrasi jujur, penjabaran faktor pendorong utama keputusan tersebut, serta rekomendasi "
                 "simulasi *What-If* mengenai berapa plafon pinjaman aman agar pengajuan dapat dipertimbangkan."
@@ -568,9 +568,9 @@ def build_credit_part_a_blocks(
     )
 
     # ------------------------------------------------------------------
-    # BAB II — LANDASAN TEORI DAN STUDI LITERATUR
+    # BAB II: LANDASAN TEORI DAN STUDI LITERATUR
     # ------------------------------------------------------------------
-    blocks.append(HeadingBlock(level=2, text="BAB II — Landasan Teori dan Studi Literatur", page_break_before=True))
+    blocks.append(HeadingBlock(level=2, text="BAB II: Landasan Teori dan Studi Literatur", page_break_before=True))
 
     blocks.append(
         HeadingBlock(
@@ -627,8 +627,8 @@ def build_credit_part_a_blocks(
                 "operasional tidak tersedia saat inferensi dunia nyata dilakukan. Dalam praktiknya, kebocoran "
                 "terbagi menjadi dua kategori utama: (a) ***Target Leakage***, yakni penggunaan fitur pasca-kejadian "
                 "atau fitur pembentuk label yang mencerminkan hasil akhir pinjaman, dan (b) ***Train–Test "
-                "Contamination***, yakni penghitungan statistik prapemrosesan—seperti nilai tengah imputasi atau "
-                "parameter penskalaan—pada keseluruhan dataset sebelum pemisahan latih–uji, maupun adanya baris "
+                "Contamination***, yakni penghitungan statistik prapemrosesan (seperti nilai tengah imputasi atau "
+                "parameter penskalaan) pada keseluruhan dataset sebelum pemisahan latih–uji, maupun adanya baris "
                 "duplikat identik yang tersebar di kedua himpunan data."
             )
         )
@@ -874,9 +874,9 @@ def build_credit_part_a_blocks(
             text=(
                 "Karena kelas gagal bayar dalam *Credit Risk Dataset* bersifat minoritas (21,87%), metrik "
                 "akurasi mentah (*raw accuracy*) dapat menyesatkan. Oleh karena itu, evaluasi kemampuan "
-                "peringkat diskriminatif model memadukan **ROC-AUC**—yang mengukur probabilitas skor peminjam "
+                "peringkat diskriminatif model memadukan **ROC-AUC**, yang mengukur probabilitas skor peminjam "
                 "gagal bayar acak berada di atas skor peminjam lancar di seluruh rentang ambang batas "
-                "(Fawcett, 2006)—dengan **PR-AUC (*Precision-Recall Area Under Curve*)**, yang terbukti jauh "
+                "(Fawcett, 2006), dengan **PR-AUC (*Precision-Recall Area Under Curve*)**, yang terbukti jauh "
                 "lebih sensitif dalam mengungkap lonjakan *False Positive* pada kelas minoritas (Saito & Rehmsmeier, 2015)."
             )
         )
@@ -1004,9 +1004,9 @@ def build_credit_part_a_blocks(
     )
 
     # ------------------------------------------------------------------
-    # BAB III — METODOLOGI PENELITIAN
+    # BAB III: METODOLOGI PENELITIAN
     # ------------------------------------------------------------------
-    blocks.append(HeadingBlock(level=2, text="BAB III — Metodologi Penelitian", page_break_before=True))
+    blocks.append(HeadingBlock(level=2, text="BAB III: Metodologi Penelitian", page_break_before=True))
 
     blocks.append(HeadingBlock(level=3, text="3.1 Alur dan Desain Metodologi Penelitian End-to-End"))
     blocks.append(
@@ -1088,7 +1088,7 @@ def build_credit_part_a_blocks(
             caption="Tabel 4. Rekapitulasi Audit Kualitas Data Mentah dan Hasil Pembersihan Deterministik",
             headers=["Tahap Audit & Pembersihan Data", "Jumlah Terdampak", "Sisa Baris", "Rasional Teknis"],
             rows=[
-                ["Dataset Mentah Awal (*Raw CSV*)", "—", f"{raw['n_rows_raw']:,}", "Total observasi awal (Lancar 78,18% / Gagal Bayar 21,82%)."],
+                ["Dataset Mentah Awal (*Raw CSV*)", "-", f"{raw['n_rows_raw']:,}", "Total observasi awal (Lancar 78,18% / Gagal Bayar 21,82%)."],
                 ["Penghapusan Duplikat Identik", f"-{clean['duplicates_removed']:,}", f"{raw['n_rows_raw'] - clean['duplicates_removed']:,}", "Mencegah kebocoran *duplicate row leakage* antara latih & uji."],
                 ["Penghapusan Anomali Usia (> 100 tahun)", f"-{clean['age_anomalies_removed']:,}", f"{clean['rows_clean']:,}", "Menghapus rekor biologis mustahil (usia hingga 144 tahun)."],
                 ["Nullifikasi Anomali Masa Kerja (> 60 tahun)", f"{clean['emp_anomalies_nullified']} diubah NaN", f"{clean['rows_clean']:,}", "Diubah ke `NaN` (rekam hingga 123 tahun) agar diimputasi median fold."],
